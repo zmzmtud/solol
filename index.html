@@ -361,7 +361,7 @@ document.getElementById('shName').textContent=DATA.shuttle.name||'';{const im=do
 const sb=document.getElementById('shBtn');
 if(isUrl(DATA.shuttle.url)){sb.href=DATA.shuttle.url;document.getElementById('shBtn2').href=DATA.shuttle.url;document.getElementById('shFrame').src=DATA.shuttle.url;}else{sb.removeAttribute('href');sb.textContent='구입 페이지 준비 중';document.getElementById('shFrame').style.display='none';}
 /* 카카오톡 인앱 브라우저: 외부 페이지(구글 Apps Script)를 기본 브라우저로 열기 */
-if(/KAKAOTALK/i.test(navigator.userAgent)){['csBtn','csLink','shBtn','shBtn2'].forEach(id=>{const a=document.getElementById(id);const u=a&&a.getAttribute('href');
+if(/KAKAOTALK/i.test(navigator.userAgent)){['shFrame','csFrame'].forEach(i=>{const f=document.getElementById(i);if(f)f.style.display='none';});['csBtn','csLink','shBtn','shBtn2'].forEach(id=>{const a=document.getElementById(id);const u=a&&a.getAttribute('href');
  if(!u||!isUrl(u))return;a.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);a.removeAttribute('target');
  if(id==='csBtn'||id==='shBtn2'){const n=document.createElement('div');n.className='flegend';n.style.margin='0 8px 10px';n.textContent='카카오톡에서는 기본 브라우저로 열려요';a.after(n);}});}
 const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>';
