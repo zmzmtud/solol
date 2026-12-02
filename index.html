@@ -152,6 +152,10 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:20px}
   <a class="btn" id="csBtn" href="#" target="_blank" rel="noopener" style="margin:0 8px 10px">📝 대회 신청하기</a>
   <iframe id="csFrame" class="wideonly" title="대회 신청" style="display:block;width:100%;height:900px;border:1px solid var(--line);border-radius:10px;background:#fff"></iframe>
   <div class="wideonly" style="text-align:right;margin-top:6px;font-size:13px">화면이 안 보이면 <a id="csLink" href="#" target="_blank" rel="noopener" style="color:var(--g);font-weight:700">새 창으로 열기 ↗</a></div></div>
+ <div class="card" id="rulesCard" style="margin-top:14px;padding:10px"><h3 style="margin:6px 8px 10px">📄 대회요강</h3>
+  <div class="chips" id="rulesPick" style="margin:0 8px 10px"></div>
+  <a class="btn alt" id="rulesBtn" href="#" target="_blank" rel="noopener" style="margin:0 8px 10px"></a>
+  <iframe id="rulesFrame" class="wideonly" title="대회요강" style="display:block;width:100%;height:800px;border:1px solid var(--line);border-radius:10px;background:#fff"></iframe></div>
  <div class="card" style="margin-top:14px"><h3>다가오는 대회</h3><div id="compList"></div></div>
  <div class="grid" style="margin-top:14px">
   <div class="card"><h3>참가 신청 방법</h3>
@@ -228,7 +232,7 @@ const DATA = {
   ],
   /* 대회: 클럽 일정 DB의 '대회' 항목 + 신청 현황 */
   comps: [           /* 클럽 일정 DB 구분=대회 → 날짜(d)·신청마감(due)의 월 기준으로 아래 '월별' 목록에 분류. {n:일정, d:날짜, due:신청마감, place:장소, link:신청링크(노션 양식 공유 링크), rules:요강링크, memo:메모} */
-    {n:'제6회 횡성 오픈 배드민턴 대회', d:'2026-12-12 ~ 12-13 (토·일)', due:'2026-12-04 (금) 오후 2시 (클럽 신청 마감)', place:'횡성실내체육관, 횡성국민체육센터', link:'', rules:'', memo:'타클럽 회원과 함께 참가 시 가급적 솔올클럽 회원명을 먼저 기입해 주세요.'}
+    {n:'제6회 횡성 오픈 배드민턴 대회', d:'2026-12-12 ~ 12-13 (토·일)', due:'2026-12-04 (금) 오후 2시 (클럽 신청 마감)', place:'횡성실내체육관, 횡성국민체육센터', link:'', rules:'https://zmzmtud.github.io/solol/rules/2026-hoengseong-open6.pdf', memo:'타클럽 회원과 함께 참가 시 가급적 솔올클럽 회원명을 먼저 기입해 주세요.'}
   ],
   compStatus: [],     /* {comp, team:'종목/급수', paid:true|false} — 이름 대신 팀 수만 */
   compSignup: 'https://script.google.com/macros/s/AKfycbyrD37l6B9-My02UIAXWEeQUULsVygMDkUAjVt7yvMpfKWQiGzz9BH835p_eyVfPtgt/exec', /* 회원용 대회 신청 페이지(구글 Apps Script, 2026-12-02) */
@@ -373,6 +377,13 @@ document.getElementById('feeList').innerHTML=DATA.fees.length?DATA.fees.map(f=>{
 document.getElementById('shPrice').textContent=DATA.shuttle.price;
 document.getElementById('shName').textContent=DATA.shuttle.name||'';{const im=document.getElementById('shImg');if(DATA.shuttle.img)im.src=DATA.shuttle.img;else im.style.display='none';}
 {const f=document.getElementById('csFrame'),l=document.getElementById('csLink');if(isUrl(DATA.compSignup)){f.src=DATA.compSignup;l.href=DATA.compSignup;document.getElementById('csBtn').href=DATA.compSignup;}else document.getElementById('csCard').style.display='none';}
+{const RC=DATA.comps.filter(c=>isUrl(c.rules)),card=document.getElementById('rulesCard');
+ if(!RC.length)card.style.display='none';else{const pick=document.getElementById('rulesPick'),btn=document.getElementById('rulesBtn'),fr=document.getElementById('rulesFrame'),K=/KAKAOTALK/i.test(navigator.userAgent);
+  if(K)fr.style.display='none';
+  const sel=i=>{const c=RC[i];btn.textContent=`📄 ${c.n} 요강 보기`;if(K){btn.href='kakaotalk://web/openExternal?url='+encodeURIComponent(c.rules);btn.removeAttribute('target');}else btn.href=c.rules;
+   if(!K&&fr.dataset.u!==c.rules){fr.src=c.rules;fr.dataset.u=c.rules;}pick.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',j===i));};
+  pick.innerHTML=RC.length>1?RC.map((c,i)=>`<button type="button" class="chip" data-ri="${i}">${esc(c.n)}</button>`).join(''):'';if(RC.length<2)pick.style.display='none';
+  pick.onclick=e=>{const b=e.target.closest('[data-ri]');if(b)sel(+b.dataset.ri);};sel(0);}}
 const sb=document.getElementById('shBtn');
 if(isUrl(DATA.shuttle.url)){sb.href=DATA.shuttle.url;document.getElementById('shBtn2').href=DATA.shuttle.url;document.getElementById('shFrame').src=DATA.shuttle.url;}else{sb.removeAttribute('href');sb.textContent='구입 페이지 준비 중';document.getElementById('shFrame').style.display='none';}
 /* 카카오톡 인앱 브라우저: 외부 페이지(구글 Apps Script)를 기본 브라우저로 열기 */
