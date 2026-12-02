@@ -38,6 +38,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 8px;b
 .fwrap{overflow-x:auto;margin-top:6px}.ftab td,.ftab th{text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}.ftab td:first-child,.ftab th:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
 .ftab .ok{color:var(--g2);font-weight:700}.ftab .no{color:var(--red);font-weight:700;background:#fdecea}.ftab .na{color:#bbb}.ftab tr.warn td{background:#fff1e6}.ftab tr.warn td:first-child{color:var(--red);font-weight:700}
 .flegend{font-size:12px;color:var(--mut);margin-top:8px}
+@media(max-width:700px){.wideonly{display:none!important}}
 .note{background:#fffbe6;border:1px solid #f1e3a0;border-radius:10px;padding:10px 12px;font-size:13px;color:#6b5a12;margin-top:10px}
 .empty{color:var(--mut);font-size:14px;padding:14px;text-align:center;background:#f8faf7;border-radius:10px}
 ul.rules{margin:6px 0;padding-left:20px;line-height:1.75;font-size:14px}
@@ -103,14 +104,15 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:20px}
    <div style="display:flex;align-items:center;gap:14px;background:#f8faf7;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0 10px">
     <img id="shImg" alt="현재 사용 셔틀콕" width="84" height="84" style="border-radius:8px;object-fit:contain;background:#fff" onerror="this.style.display='none'">
     <div><small style="color:var(--mut)">현재 사용 셔틀콕</small><br><b id="shName" style="font-size:16px;color:var(--g)"></b></div></div>
-   <div class="note" id="shNote">아래 구입 화면에서 바로 구입할 수 있어요.</div></div>
+   <div class="note" id="shNote">아래 '셔틀콕 구입하기'에서 구입할 수 있어요.</div></div>
   <div class="card"><h3>입금 계좌</h3>
    <div class="acct">카카오뱅크 <span class="acc"><b>3333-26-3320866</b><button type="button" class="cp" data-copy="3333-26-3320866" aria-label="카카오뱅크 계좌번호 복사" title="클릭하면 복사돼요"></button><span class="cpmsg"></span></span> (김철)</div>
    <div class="note">입금자명은 <b>본인 이름</b>으로 해 주세요.</div></div>
  </div>
  <div class="card" style="margin-top:14px;padding:10px"><h3 style="margin:6px 8px 10px">🏸 셔틀콕 구입하기</h3>
-  <iframe id="shFrame" title="셔틀콕 구입" style="display:block;width:100%;height:760px;border:1px solid var(--line);border-radius:10px;background:#fff"></iframe>
-  <div style="text-align:right;margin-top:6px;font-size:13px">화면이 안 보이면 <a id="shBtn" href="#" target="_blank" rel="noopener" style="color:var(--g);font-weight:700">새 창으로 열기 ↗</a></div></div>
+  <a class="btn" id="shBtn2" href="#" target="_blank" rel="noopener" style="margin:0 8px 10px">🏸 셔틀콕 구입하기</a>
+  <iframe id="shFrame" class="wideonly" title="셔틀콕 구입" style="display:block;width:100%;height:760px;border:1px solid var(--line);border-radius:10px;background:#fff"></iframe>
+  <div class="wideonly" style="text-align:right;margin-top:6px;font-size:13px">화면이 안 보이면 <a id="shBtn" href="#" target="_blank" rel="noopener" style="color:var(--g);font-weight:700">새 창으로 열기 ↗</a></div></div>
 </section>
 
 <section id="lesson">
@@ -144,8 +146,9 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:20px}
 
 <section id="comp">
  <div class="card" id="csCard" style="padding:10px"><h3 style="margin:6px 8px 10px">📝 대회 신청</h3>
-  <iframe id="csFrame" title="대회 신청" style="display:block;width:100%;height:900px;border:1px solid var(--line);border-radius:10px;background:#fff"></iframe>
-  <div style="text-align:right;margin-top:6px;font-size:13px">화면이 안 보이면 <a id="csLink" href="#" target="_blank" rel="noopener" style="color:var(--g);font-weight:700">새 창으로 열기 ↗</a></div></div>
+  <a class="btn" id="csBtn" href="#" target="_blank" rel="noopener" style="margin:0 8px 10px">📝 대회 신청하기</a>
+  <iframe id="csFrame" class="wideonly" title="대회 신청" style="display:block;width:100%;height:900px;border:1px solid var(--line);border-radius:10px;background:#fff"></iframe>
+  <div class="wideonly" style="text-align:right;margin-top:6px;font-size:13px">화면이 안 보이면 <a id="csLink" href="#" target="_blank" rel="noopener" style="color:var(--g);font-weight:700">새 창으로 열기 ↗</a></div></div>
  <div class="card" style="margin-top:14px"><h3>다가오는 대회</h3><div id="compList"></div></div>
  <div class="grid" style="margin-top:14px">
   <div class="card"><h3>참가 신청 방법</h3>
@@ -354,9 +357,9 @@ document.getElementById('feeList').innerHTML=DATA.fees.length?DATA.fees.map(f=>{
 
 document.getElementById('shPrice').textContent=DATA.shuttle.price;
 document.getElementById('shName').textContent=DATA.shuttle.name||'';{const im=document.getElementById('shImg');if(DATA.shuttle.img)im.src=DATA.shuttle.img;else im.style.display='none';}
-{const f=document.getElementById('csFrame'),l=document.getElementById('csLink');if(isUrl(DATA.compSignup)){f.src=DATA.compSignup;l.href=DATA.compSignup;}else document.getElementById('csCard').style.display='none';}
+{const f=document.getElementById('csFrame'),l=document.getElementById('csLink');if(isUrl(DATA.compSignup)){f.src=DATA.compSignup;l.href=DATA.compSignup;document.getElementById('csBtn').href=DATA.compSignup;}else document.getElementById('csCard').style.display='none';}
 const sb=document.getElementById('shBtn');
-if(isUrl(DATA.shuttle.url)){sb.href=DATA.shuttle.url;document.getElementById('shFrame').src=DATA.shuttle.url;}else{sb.removeAttribute('href');sb.textContent='구입 페이지 준비 중';document.getElementById('shFrame').style.display='none';}
+if(isUrl(DATA.shuttle.url)){sb.href=DATA.shuttle.url;document.getElementById('shBtn2').href=DATA.shuttle.url;document.getElementById('shFrame').src=DATA.shuttle.url;}else{sb.removeAttribute('href');sb.textContent='구입 페이지 준비 중';document.getElementById('shFrame').style.display='none';}
 const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>';
 function legacyCopy(t){const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0';
  document.body.appendChild(a);a.focus();a.select();a.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok;}
