@@ -39,6 +39,9 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 8px;b
 .ftab .ok{color:var(--g2);font-weight:700}.ftab .no{color:var(--red);font-weight:700;background:#fdecea}.ftab .na{color:#bbb}.ftab tr.warn td{background:#fff1e6}.ftab tr.warn td:first-child{color:var(--red);font-weight:700}
 .flegend{font-size:12px;color:var(--mut);margin-top:8px}
 @media(max-width:700px){.wideonly{display:none!important}}
+.mob{display:none}@media(max-width:640px){.mob{display:block}.ftab .om,.ftab .nt{display:none}.fwrap.all .ftab .om{display:table-cell}}
+.unpaid{font-size:13px;line-height:1.7}.unpaid b{color:var(--red)}.unpaid .s3{background:#fdecea;border-radius:6px;padding:1px 6px}
+.fsearch{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:15px;margin:8px 0}
 .note{background:#fffbe6;border:1px solid #f1e3a0;border-radius:10px;padding:10px 12px;font-size:13px;color:#6b5a12;margin-top:10px}
 .empty{color:var(--mut);font-size:14px;padding:14px;text-align:center;background:#f8faf7;border-radius:10px}
 ul.rules{margin:6px 0;padding-left:20px;line-height:1.75;font-size:14px}
@@ -351,10 +354,17 @@ document.getElementById('finList').innerHTML=F.length?F.map((f,i)=>`<details ${i
   cm.hidden=false;};
  const hk=document.getElementById('homeLesson');const hx=LS.find(y=>y.m===cur);if(hk&&hx){hk.querySelector('h3').textContent=`${+cur.slice(5)}월 레슨 신청`;hk.querySelector('b').textContent=`${hx.names.length} / ${DATA.lessonCap}명`;}}
 document.getElementById('feeMemberList').innerHTML=FM.length?(()=>{
- const rows=FM.map(x=>{const k=unpaidStreak(x);return `<tr class="${k>=3?'warn':''}"><td>${esc(x.name)}${k>=3?` ⚠️ ${k}개월 연속 미납`:''}</td>${FMONTHS.map(m=>{const v=(x.months||{})[m],st=fstat(v);return `<td class="${st}">${st==='na'?'–':st==='no'?'미납':typeof v==='number'?v.toLocaleString():esc(v)}</td>`}).join('')}<td style="text-align:left">${esc(x.note||'')}</td></tr>`}).join('');
+ const OM=m=>FMONTHS.indexOf(m)<FMONTHS.length-3?' om':'';
+ const rows=FM.map(x=>{const k=unpaidStreak(x);return `<tr class="${k>=3?'warn':''}" data-n="${esc(x.name)}"><td>${esc(x.name)}${k>=3?` ⚠️ ${k}개월 연속 미납`:''}</td>${FMONTHS.map(m=>{const v=(x.months||{})[m],st=fstat(v);return `<td class="${st}${OM(m)}">${st==='na'?'–':st==='no'?'미납':typeof v==='number'?v.toLocaleString():esc(v)}</td>`}).join('')}<td class="nt" style="text-align:left">${esc(x.note||'')}</td></tr>`}).join('');
  const warn=FM.filter(x=>unpaidStreak(x)>=3).length;
- return `${warn?`<div class="note" style="margin:0 0 8px">3개월 이상 연속 미납 ${warn}명 (회칙상 회원자격 상실 대상일 수 있어요)</div>`:''}<div class="fwrap"><table class="ftab"><tr><th>이름</th>${FMONTHS.map(m=>`<th>${+m.slice(5)}월</th>`).join('')}<th style="text-align:left">비고</th></tr>${rows}</table></div><div class="flegend">숫자 = 납부액(원) · <span style="color:var(--red)">미납</span> · – = 해당 없음${DATA.feeUpdated?` · 반영: ${esc(DATA.feeUpdated)}`:''}</div>`})()
+ return `${warn?`<div class="note" style="margin:0 0 8px">3개월 이상 연속 미납 ${warn}명 (회칙상 회원자격 상실 대상일 수 있어요)</div>`:''}${(()=>{const U=FM.map(x=>({x,k:unpaidStreak(x),ms:FMONTHS.filter(m=>fstat((x.months||{})[m])==='no')})).filter(o=>o.ms.length).sort((a,b)=>b.k-a.k);
+  return `<div class="mob"><div class="mh">미납 회원 요약<small>${U.length}명</small></div>${U.length?`<div class="unpaid">${U.map(o=>`<div class="${o.k>=3?'s3':''}"><b>${esc(o.x.name)}</b> ${o.ms.map(m=>+m.slice(5)+'월').join('·')}${o.k>=3?` ⚠️ ${o.k}개월 연속`:''}</div>`).join('')}</div>`:'<div class="flegend">미납 회원이 없어요.</div>'}
+  <input type="search" class="fsearch" id="feeSearch" placeholder="🔍 이름 검색" autocomplete="off">
+  <button type="button" class="chip" id="feeAll" style="margin-bottom:6px">전체 보기(${+FMONTHS[0].slice(5)}~${+FMONTHS[FMONTHS.length-1].slice(5)}월)</button></div>`})()}<div class="fwrap" id="feeWrap"><table class="ftab"><tr><th>이름</th>${FMONTHS.map(m=>`<th class="${OM(m).trim()}">${+m.slice(5)}월</th>`).join('')}<th class="nt" style="text-align:left">비고</th></tr>${rows}</table></div><div class="flegend">숫자 = 납부액(원) · <span style="color:var(--red)">미납</span> · – = 해당 없음${DATA.feeUpdated?` · 반영: ${esc(DATA.feeUpdated)}`:''}</div>`})()
  :empty('회비 납부 현황 폴더에 이미지가 들어오면 회원별 납부 현황이 여기에 표시됩니다.');
+{const fs=document.getElementById('feeSearch'),fa=document.getElementById('feeAll'),fw=document.getElementById('feeWrap');
+ if(fs)fs.oninput=()=>{const q=fs.value.trim();document.querySelectorAll('#feeWrap tr[data-n]').forEach(r=>r.style.display=!q||r.dataset.n.includes(q)?'':'none');};
+ if(fa)fa.onclick=()=>{const on=fw.classList.toggle('all');fa.textContent=on?'최근 3개월만 보기':`전체 보기(${+FMONTHS[0].slice(5)}~${+FMONTHS[FMONTHS.length-1].slice(5)}월)`;};}
 document.getElementById('feeList').innerHTML=DATA.fees.length?DATA.fees.map(f=>{const r=Math.round(f.paid/f.target*100);
  return `<div class="bar"><span class="l">${esc(f.m)}</span><i style="width:${r*2}px"></i><span class="n">${r}% (${f.paid}/${f.target}명${f.yearly?`, 연납 ${f.yearly}`:''})</span></div>`}).join('')
  :empty('월별 납부율이 등록되면 여기에 표시됩니다. ');
