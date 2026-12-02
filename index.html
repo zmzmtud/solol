@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>솔올배드민턴클럽 관리(테스트)</title>
+<style>
+:root{--g:#0f5132;--g2:#198754;--lime:#d4f36b;--bg:#f4f7f2;--card:#fff;--ink:#1d2b22;--mut:#66756b;--line:#dfe7dc;--red:#c0392b;--org:#e67e22;--blue:#2f6fd0}
+*{box-sizing:border-box}body{margin:0;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(135deg,var(--g),var(--g2));color:#fff;padding:22px 20px 0}
+.top{max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:26px;letter-spacing:-.5px}h1 span{color:var(--lime)}
+.sub{opacity:.85;font-size:13px;margin-top:4px}
+.clock{text-align:right;font-variant-numeric:tabular-nums}.clock b{font-size:28px;display:block}.clock small{opacity:.85}
+nav{max-width:1100px;margin:16px auto 0;display:flex;gap:4px;overflow-x:auto}
+nav button{background:transparent;border:0;color:#e9f5ec;padding:11px 16px;font-size:15px;border-radius:10px 10px 0 0;cursor:pointer;white-space:nowrap;font-family:inherit}
+nav button[aria-selected=true]{background:var(--bg);color:var(--g);font-weight:700}
+main{max-width:1100px;margin:0 auto;padding:20px}
+section{display:none}section.on{display:block}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h3{margin:0 0 10px;font-size:15px;color:var(--g)}
+.kpi b{font-size:34px;display:block;color:var(--g);font-variant-numeric:tabular-nums}.kpi small{color:var(--mut)}
+.bar{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:14px}.bar i{display:block;height:14px;background:var(--g2);border-radius:7px}.bar .l{width:70px;color:var(--mut)}.bar .n{font-variant-numeric:tabular-nums}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal .h{font-size:12px;text-align:center;color:var(--mut);font-weight:700}
+.cal .d{min-height:74px;background:#fff;border:1px solid var(--line);border-radius:9px;padding:5px;font-size:12px}
+.cal .d.x{background:transparent;border:0}.cal .d.today{outline:2px solid var(--g2)}
+.cal .d b{font-size:13px}.cal .sun b{color:var(--red)}.cal .sat b{color:var(--blue)}
+.tag{display:inline-block;font-size:11px;padding:2px 6px;border-radius:6px;margin-top:3px;color:#fff}
+.t-레슨{background:var(--blue)}.t-휴관{background:var(--red)}.t-대회{background:var(--org)}.t-행사{background:var(--g2)}.t-기타{background:#888}.t-운동{background:#e8efe6;color:var(--g)}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mut);font-weight:600;font-size:13px}
+.btn{display:inline-block;background:var(--g);color:#fff;text-decoration:none;padding:11px 18px;border-radius:10px;font-weight:700;margin:4px 6px 4px 0}
+.btn.alt{background:#fff;color:var(--g);border:1.5px solid var(--g)}
+.btn.off{background:#c9d3c7;pointer-events:none}
+.fwrap{overflow-x:auto;margin-top:6px}.ftab td,.ftab th{text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}.ftab td:first-child,.ftab th:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
+.ftab .ok{color:var(--g2);font-weight:700}.ftab .no{color:var(--red);font-weight:700;background:#fdecea}.ftab .na{color:#bbb}.ftab tr.warn td{background:#fff1e6}.ftab tr.warn td:first-child{color:var(--red);font-weight:700}
+.flegend{font-size:12px;color:var(--mut);margin-top:8px}
+.note{background:#fffbe6;border:1px solid #f1e3a0;border-radius:10px;padding:10px 12px;font-size:13px;color:#6b5a12;margin-top:10px}
+.empty{color:var(--mut);font-size:14px;padding:14px;text-align:center;background:#f8faf7;border-radius:10px}
+ul.rules{margin:6px 0;padding-left:20px;line-height:1.75;font-size:14px}
+.acct{font-variant-numeric:tabular-nums;font-size:14px;line-height:1.9}
+.acc{display:inline-flex;align-items:center;gap:6px;margin:2px 0}
+.cp{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:1.5px solid var(--g);background:#fff;color:var(--g);border-radius:8px;cursor:pointer;vertical-align:middle}
+.cp:hover{background:#eef4ec}.cp svg{width:16px;height:16px}.cp.ok{background:var(--g);color:#fff}
+.cpmsg{font-size:12px;color:var(--g2);font-weight:700;}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}.modal[hidden]{display:none}
+.mbox{background:#fff;border-radius:16px;max-width:520px;width:100%;padding:24px 22px 20px;position:relative;max-height:90vh;overflow:auto}
+.mx{position:absolute;top:10px;right:12px;border:0;background:none;font-size:20px;cursor:pointer;color:var(--mut)}
+.mbox h2{margin:0 0 12px;font-size:20px;color:var(--g)}.mbox table td:first-child{color:var(--mut);width:84px}
+.cname{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--g);text-decoration:underline;cursor:pointer}
+button.chip{border:0;font-family:inherit;cursor:pointer;color:var(--ink)}button.chip:hover{background:#dcebd6}button.chip.on{background:var(--g);color:#fff}
+.mg{margin:12px 0 4px}.mh{font-size:14px;font-weight:700;color:var(--g);margin-bottom:6px;border-left:4px solid var(--g2);padding-left:8px}.mh small{font-weight:400;color:var(--mut);margin-left:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{background:#eef4ec;border-radius:20px;padding:6px 12px;font-size:13px}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:20px}
+@media(max-width:640px){h1{font-size:21px}.cal .d{min-height:54px;font-size:10px}.tag{font-size:9px;padding:1px 3px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <div><h1>🏸 솔올배드민턴클럽 <span>관리(테스트)</span></h1>
+  <div class="sub">관동대 체육관 · 월~금 19:00~22:00 · 레슨 기본 월·수(월별 변동 가능)</div></div>
+  <div class="clock"><b id="clk">--:--</b><small id="dt"></small></div>
+ </div>
+ <nav role="tablist" id="nav"></nav>
+</header>
+<main>
+<section id="home">
+ <div class="grid">
+  <div class="card kpi"><h3>정회원</h3><b>84명</b><small>직장인 50 · 대학(원)생 34</small></div>
+  <div class="card kpi" id="homeLesson"><h3>12월 레슨 신청</h3><b>13 / 18명</b><small>선착순 18명</small></div>
+  <div class="card kpi"><h3>다음 일정</h3><b id="nextEv" style="font-size:20px">-</b><small id="nextEvD"></small></div>
+ </div>
+
+ <div class="grid" style="margin-top:14px">
+  <div class="card"><h3>회원 분류</h3><div id="byType"></div></div>
+  <div class="card"><h3>연령대(기준연령)</h3><div id="byAge"></div></div>
+ </div>
+ <div class="note">이름·연락처·생년월일 같은 개인정보는 표시하지 않습니다. 숫자는 노션 회원명부(26.11.30. 기준)에서 집계했습니다.</div>
+ <div class="card" style="margin-top:14px"><h3>바로가기</h3>
+  <a class="btn" href="#" data-go="guest">🙋 게스트 신청</a>
+  <a class="btn alt" href="#" data-go="comp">🏆 대회 신청·확인</a>
+  <a class="btn alt" href="#" data-go="shuttle">🏸 셔틀콕 구입</a>
+  <a class="btn alt" href="#" data-go="fee">💰 회비 안내</a>
+  <a class="btn alt" href="#" data-go="lesson">🎓 레슨 명단</a>
+  <a class="btn alt" href="#" data-go="sched">📅 이번 달 일정</a>
+ </div>
+</section>
+
+
+<section id="shuttle">
+ <div class="grid">
+  <div class="card"><h3>🏸 셔틀콕 구입</h3>
+   <ul class="rules">
+    <li>클럽에서 일괄 구입한 셔틀콕을 <b>1타 단위</b>로 구입합니다. (1회 최대 2타)</li>
+    <li>구입 내역(이름·개수)을 입력하면 금액이 자동 계산돼요.</li>
+    <li>구입 후 아래 계좌로 입금해 주세요.</li>
+    <li>가격: <b id="shPrice"></b></li>
+   </ul>
+   <div style="display:flex;align-items:center;gap:14px;background:#f8faf7;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0 10px">
+    <img id="shImg" alt="현재 사용 셔틀콕" width="84" height="84" style="border-radius:8px;object-fit:contain;background:#fff" onerror="this.style.display='none'">
+    <div><small style="color:var(--mut)">현재 사용 셔틀콕</small><br><b id="shName" style="font-size:16px;color:var(--g)"></b></div></div>
+   <div class="note" id="shNote">아래 구입 화면에서 바로 구입할 수 있어요.</div></div>
+  <div class="card"><h3>입금 계좌</h3>
+   <div class="acct">카카오뱅크 <span class="acc"><b>3333-26-3320866</b><button type="button" class="cp" data-copy="3333-26-3320866" aria-label="카카오뱅크 계좌번호 복사" title="클릭하면 복사돼요"></button><span class="cpmsg"></span></span> (김철)</div>
+   <div class="note">입금자명은 <b>본인 이름</b>으로 해 주세요.</div></div>
+ </div>
+ <div class="card" style="margin-top:14px;padding:10px"><h3 style="margin:6px 8px 10px">🏸 셔틀콕 구입하기</h3>
+  <iframe id="shFrame" title="셔틀콕 구입" style="display:block;width:100%;height:760px;border:1px solid var(--line);border-radius:10px;background:#fff"></iframe>
+  <div style="text-align:right;margin-top:6px;font-size:13px">화면이 안 보이면 <a id="shBtn" href="#" target="_blank" rel="noopener" style="color:var(--g);font-weight:700">새 창으로 열기 ↗</a></div></div>
+</section>
+
+<section id="lesson">
+ <div class="grid">
+  <div class="card"><h3>🎓 레슨 안내</h3>
+   <ul class="rules">
+    <li>레슨일: <b>기본 매주 월·수</b> (휴관일 제외)</li>
+    <li>레슨일은 <b>매달 사정에 따라 바뀔 수 있어요.</b> 그 달 레슨 날짜는 📅 클럽 일정 탭에서 확인해 주세요.</li>
+    <li>월별 <b>선착순 18명</b>으로 신청받습니다.</li>
+    <li>레슨비는 아래 계좌로 입금해 주세요.</li>
+   </ul></div>
+  <div class="card"><h3>레슨비 입금 계좌</h3>
+   <div class="acct">카카오뱅크 <span class="acc"><b>3333-26-3320866</b><button type="button" class="cp" data-copy="3333-26-3320866" aria-label="카카오뱅크 계좌번호 복사" title="클릭하면 복사돼요"></button><span class="cpmsg"></span></span> (김철)</div>
+   <div class="note">입금자명은 <b>본인 이름</b>으로 해 주세요.</div></div>
+ </div>
+ <div class="card" style="margin-top:14px"><h3>월별 레슨 신청 명단</h3>
+  <div class="chips" id="lessonMonths" style="margin-bottom:10px"></div>
+  <div id="lessonList"></div></div>
+</section>
+
+<section id="sched">
+ <div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+   <a class="btn alt" href="#" id="prev">◀</a><h3 id="calTitle" style="margin:0"></h3><a class="btn alt" href="#" id="next">▶</a>
+  </div>
+  <div class="legend"><span class="tag t-레슨">레슨</span><span class="tag t-휴관">휴관</span><span class="tag t-대회">대회</span><span class="tag t-행사">행사</span><span class="tag t-운동">자율운동</span></div>
+  <div class="cal" id="cal"></div>
+  <div class="note">대학교 체육관 특성상 대관으로 휴관이 자주 생깁니다. 휴관일은 밴드 공지도 함께 확인해 주세요.<br>레슨일은 기본 월·수이고, 매달 사정에 따라 바뀔 수 있어요.</div>
+ </div>
+</section>
+
+<section id="comp">
+ <div class="card" id="csCard" style="padding:10px"><h3 style="margin:6px 8px 10px">📝 대회 신청</h3>
+  <iframe id="csFrame" title="대회 신청" style="display:block;width:100%;height:900px;border:1px solid var(--line);border-radius:10px;background:#fff"></iframe>
+  <div style="text-align:right;margin-top:6px;font-size:13px">화면이 안 보이면 <a id="csLink" href="#" target="_blank" rel="noopener" style="color:var(--g);font-weight:700">새 창으로 열기 ↗</a></div></div>
+ <div class="card" style="margin-top:14px"><h3>다가오는 대회</h3><div id="compList"></div></div>
+ <div class="grid" style="margin-top:14px">
+  <div class="card"><h3>참가 신청 방법</h3>
+   <ul class="rules">
+    <li>위 신청 페이지에서 대회를 골라 신청합니다. 신청 마감은 요강의 접수 마감일 오후 2시예요.</li>
+    <li>입력: 종목 · 연령 · 출전급수 · 참가자 2명(시군/클럽/성명/생년월일)</li>
+    <li>대회명을 누르면 신청서·요강을 볼 수 있어요. 참가비·입금 방법은 대회 공지를 확인해 주세요.</li>
+   </ul></div>
+  <div class="card"><h3>참가비 입금 계좌</h3>
+   <div class="acct">카카오뱅크 <span class="acc"><b>3333-26-3320866</b><button type="button" class="cp" data-copy="3333-26-3320866" aria-label="카카오뱅크 계좌번호 복사" title="클릭하면 복사돼요"></button><span class="cpmsg"></span></span> (김철)</div></div>
+ </div>
+ <div class="card" style="margin-top:14px"><h3>참가 신청 확인 · 납부 현황</h3><div id="compStatus"></div></div>
+</section>
+
+<section id="guest">
+ <div class="grid">
+  <div class="card"><h3>게스트 초대 규칙</h3>
+   <ul class="rules">
+    <li><b>솔올 회원이 본인 이름으로</b> 게스트를 신청합니다.</li>
+    <li>운영일: <b>화·목·금</b> (레슨일 제외 · 레슨일은 기본 월·수이며 매달 바뀔 수 있어요)</li>
+    <li>하루 게스트 인원 제한, 게스트 1인당 방문 횟수 제한이 있어요.</li>
+    <li>게스트·초대회원끼리만 반복해서 게임하지 않도록 해 주세요.</li>
+    <li>다양한 회원과 어울리도록 중간 역할을 해 주세요.</li>
+    <li>회장님·임원분께 인사, 회원들께 게스트 소개 부탁드립니다.</li>
+   </ul></div>
+  <div class="card"><h3>신청하기</h3>
+   <p style="font-size:14px;color:var(--mut)">입력: 초대회원 이름 · 연락처 8자리 · 게스트 이름 · 급수 · 방문일</p>
+   <a class="btn" id="guestBtn" href="#" target="_blank" rel="noopener">🙋 게스트 신청서 열기</a>
+   <div class="note" id="guestNote">신청 후 임원 승인이 나면 확정됩니다.</div></div>
+ </div>
+ <div class="card" style="margin-top:14px"><h3>게스트 방문 예정</h3><div id="guestList"></div></div>
+</section>
+
+<section id="fee">
+ <div class="grid">
+  <div class="card"><h3>회비 안내</h3>
+   <table><tr><th>구분</th><th>금액</th><th>기한</th></tr>
+   <tr><td>월회비</td><td>20,000원</td><td>매월 5일 전</td></tr>
+   <tr><td>1년 선납</td><td>220,000원</td><td>1월 31일까지</td></tr>
+   <tr><td>부부회원</td><td>월 40,000원 / 연 400,000원</td><td></td></tr>
+   <tr><td>신입 입회비</td><td>50,000원(부부 90,000원)</td><td>입회월 회비 면제</td></tr></table></div>
+  <div class="card"><h3>납부 계좌</h3>
+   <div class="acct">회비: 농협 <span class="acc"><b>351-1300-6656-83</b><button type="button" class="cp" data-copy="351-1300-6656-83" aria-label="농협 계좌번호 복사" title="클릭하면 복사돼요"></button><span class="cpmsg"></span></span><br>(솔올배드민턴동호회 남계수)<br><br>셔틀콕·레슨비·대회비: 카카오뱅크 <span class="acc"><b>3333-26-3320866</b><button type="button" class="cp" data-copy="3333-26-3320866" aria-label="카카오뱅크 계좌번호 복사" title="클릭하면 복사돼요"></button><span class="cpmsg"></span></span> (김철)</div>
+   <div class="note">회칙상 3개월 이상 회비 미납 시 회원자격이 상실될 수 있어요.</div></div>
+ </div>
+ <div class="card" style="margin-top:14px"><h3>월별 재정 결산</h3><div id="finList"></div></div>
+ <div class="card" style="margin-top:14px"><h3>월별 납부 현황</h3><div id="feeList"></div></div>
+ <div class="card" style="margin-top:14px"><h3>회원별 납부 현황</h3><div id="feeMemberList"></div></div>
+</section>
+</main>
+<div class="modal" id="cm" hidden><div class="mbox" role="dialog" aria-modal="true"><button type="button" class="mx" id="cmx" aria-label="닫기">✕</button><div id="cmb"></div></div></div>
+<footer>노션 자료 기준 <span id="stamp"></span> · 개인정보는 표시하지 않습니다</footer>
+
+<script>
+/* ===== 노션에서 가져온 데이터 (Claude가 '대시보드 업데이트' 요청 시 갱신) ===== */
+const DATA = {
+  stamp: "2026-12-02",
+  members: {
+    type: [["직장인",50],["대학(원)생",34]],
+    age: [["20대",52],["30대",13],["40대",7],["45+",3],["50대",4],["55+",3],["60대",2]]
+  },
+  /* 클럽 일정(대시보드) DB: {d:'YYYY-MM-DD', t:'레슨|휴관|대회|행사|기타', n:'이름'} */
+  events: [
+    {d:'2026-12-02',t:'레슨',n:'레슨'},{d:'2026-12-03',t:'레슨',n:'레슨'},
+    {d:'2026-12-04',t:'행사',n:'총회'},
+    {d:'2026-12-07',t:'레슨',n:'레슨'},{d:'2026-12-08',t:'레슨',n:'레슨'},
+    {d:'2026-12-09',t:'레슨',n:'레슨'},{d:'2026-12-10',t:'레슨',n:'레슨'},
+    {d:'2026-12-11',t:'휴관',n:'휴관'},{d:'2026-12-18',t:'휴관',n:'휴관'},{d:'2026-12-21',t:'휴관',n:'휴관'},{d:'2026-12-22',t:'휴관',n:'휴관'},{d:'2026-12-23',t:'휴관',n:'휴관'},{d:'2026-12-24',t:'휴관',n:'휴관'},{d:'2026-12-25',t:'휴관',n:'휴관'},{d:'2026-12-28',t:'휴관',n:'휴관'},{d:'2026-12-29',t:'휴관',n:'휴관'},{d:'2026-12-30',t:'휴관',n:'휴관'},{d:'2026-12-31',t:'휴관',n:'휴관'},{d:'2027-01-01',t:'휴관',n:'휴관'}
+  ],
+  /* 대회: 클럽 일정 DB의 '대회' 항목 + 신청 현황 */
+  comps: [           /* 클럽 일정 DB 구분=대회 → 날짜(d)·신청마감(due)의 월 기준으로 아래 '월별' 목록에 분류. {n:일정, d:날짜, due:신청마감, place:장소, link:신청링크(노션 양식 공유 링크), rules:요강링크, memo:메모} */
+    {n:'제6회 횡성 오픈 배드민턴 대회', d:'2026-12-12 ~ 12-13 (토·일)', due:'2026-12-04 (금) 오후 2시 (클럽 신청 마감)', place:'횡성실내체육관, 횡성국민체육센터', link:'', rules:'', memo:'타클럽 회원과 함께 참가 시 가급적 솔올클럽 회원명을 먼저 기입해 주세요.'}
+  ],
+  compStatus: [],     /* {comp, team:'종목/급수', paid:true|false} — 이름 대신 팀 수만 */
+  compSignup: 'https://script.google.com/macros/s/AKfycbyrD37l6B9-My02UIAXWEeQUULsVygMDkUAjVt7yvMpfKWQiGzz9BH835p_eyVfPtgt/exec', /* 회원용 대회 신청 페이지(구글 Apps Script, 2026-12-02) */
+  guestForm: "",      /* 노션 게스트 신청서 공유 링크 */
+  guests: [],         /* {d, grade, status} — 이름 미표시 */
+  fees: [],           /* {m, target, paid, yearly} — 비어 있으면 feeMembers에서 자동 계산 */
+  finance: [         /* 재무 '월별 클럽 재정 결산' 이미지. {m, prev:전월이월, income, expense, balance:잔액, incomeItems:[{n,amt,note}], expenseItems:[{n,amt,note}]} */
+    {m:'2026-11', prev:8799799, income:1460000, expense:564260, balance:9695539, incomeItems:[{n:'월회비', amt:1460000, note:''}], expenseItems:[{n:'강릉시협회비', amt:100000, note:''},{n:'체육관사용대금', amt:400000, note:'가톨릭관동대'},{n:'이벤트 상품', amt:64260, note:'빼빼로데이'}]}
+  ],
+  /* 레슨 신청 명단: 노션 '26년 레슨' DB의 월별 페이지 표. 레슨 탭에 한해 이름 표시 허락받음(2026-12-02) */
+  lessonCap: 18,
+  lessons: [
+    {m:'2026-12', names:'김철한 장윤주 이찬규 정선희 강초은 김희중(지윤) 나연찬 김라연 김수현 이은표 최원석 한도헌 안홍균'.split(' ')},
+    {m:'2026-11', names:'김소은 강초은 이은표 김라연 심현정 정연수 두경원 홍서희 권유빈 박찬미 정선희 설지석 최선호 신지용 이새연 강인백 최원석 김소현'.split(' ')},
+    {m:'2026-10', names:'홍서희 이찬규 설지석 두경원 김소현 나연찬 신지용 최원석 손승은 심현정 정연수 정선희 이수민 정연웅 강인백 장희준 최선호 김소은'.split(' ')},
+    {m:'2026-09', names:'이찬규 김소은 나연찬 신지용 박찬미 정선희 김범중 김소현 심현정 안홍균 강초은 최선호 이수민 김수현 박예지 박은별 강인백 홍서희'.split(' ')},
+    {m:'2026-08', names:'심가연 강초은 이찬규 김고경 김영래 안홍균 정연수 하지혜 손승은 설지석 오수현 나연찬 신지용 김범중 이수민 장유진 강인백 김소은'.split(' ')},
+    {m:'2026-07', names:'이찬규 나연찬 김소현 김고경 박은별 이수민 심가연 강인백 강초은 신지용 김영래 오수현 최원석 홍서희 김철한 정연수 안홍균 김소은'.split(' ')},
+    {m:'2026-06', names:'강인백 김고경 김소은 이찬규 강초은 최선호 양예림 김소현 정연수 심가연 안홍균 나연찬 오수현 주재영 김영래 박은별 박찬미 이수민'.split(' ')},
+    {m:'2026-05', names:'강초은 장희준 강인백 이찬규 주재영 김명래 박찬미 양예림 설지석 손범용 안홍균 나연찬 오수현 권유빈 김영래'.split(' ')},
+    {m:'2026-04', names:'박예지 장윤주 이찬규 장희준 강초은 김소현 나연찬 심현정 정연수 김소은 권유빈 김은아 박찬미 양예림 박기선 안홍균 주재영 김철한'.split(' ')},
+    {m:'2026-03', names:'김소은 홍서희 정연수 김철한 심현정 최선호 김은아 설지석 권유빈 박기선 박찬미 주재영 정선희 강인백 레이날도 김소현 안홍균 나연찬'.split(' ')},
+    {m:'2026-02', names:'김소은 나연찬 김예솔 홍서희 설지석 정연웅 정연수 김소현 박은별 김철한 안홍균 강인백 한도헌'.split(' ')},
+    {m:'2026-01', names:'심현정 한도헌 박세정 정연웅 나연찬 권유빈 김미소 박찬미 안홍균 황현욱 최진규 레이날도 강민석'.split(' ')}
+  ],
+  feeUpdated: '2026-12-02 (2026년 12월 1일 기준 회비납부현황 이미지)',     /* 회원별 납부 현황 반영일, 예: '2026-12-02 (회비 납부 현황/2026-12 이미지)' */
+  feeMembers: [{'name':'허인옥','months':{'2026-01':'1/7','2026-02':'2/4','2026-03':'3/3','2026-04':'4/6','2026-05':'5/8','2026-06':'6/3','2026-07':'7/10','2026-08':'8/3','2026-09':'9/4','2026-10':'10/7','2026-11':'10/7','2026-12':'10/7'},'note':'완납'},{'name':'김운래','months':{'2026-01':'1/21','2026-02':'1/21','2026-03':'1/21','2026-04':'1/21','2026-05':'1/21','2026-06':'1/21','2026-07':'1/21','2026-08':'1/21','2026-09':'1/21','2026-10':'1/21','2026-11':'1/21','2026-12':'1/21'},'note':'연납'},{'name':'이웅교','months':{'2026-01':'1/17','2026-02':'1/17','2026-03':'1/17','2026-04':'1/17','2026-05':'1/17','2026-06':'1/17','2026-07':'1/17','2026-08':'1/17','2026-09':'1/17','2026-10':'1/17','2026-11':'1/17','2026-12':'1/17'},'note':'연납'},{'name':'이영','months':{'2026-01':'1/16','2026-02':'1/16','2026-03':'1/16','2026-04':'1/16','2026-05':'1/16','2026-06':'1/16','2026-07':'1/16','2026-08':'1/16','2026-09':'1/16','2026-10':'1/16','2026-11':'1/16','2026-12':'1/16'},'note':'연납'},{'name':'정선희','months':{'2026-01':'1/20','2026-02':'1/20','2026-03':'1/20','2026-04':'1/20','2026-05':'1/20','2026-06':'1/20','2026-07':'1/20','2026-08':'1/20','2026-09':'1/20','2026-10':'1/20','2026-11':'1/20','2026-12':'1/20'},'note':'연납'},{'name':'손상득','months':{'2026-01':'3/24','2026-02':'3/24','2026-03':'3/24','2026-04':'3/24','2026-05':'3/24','2026-06':'3/24','2026-07':'3/24','2026-08':'3/24','2026-09':'3/24','2026-10':'3/24','2026-11':'3/24','2026-12':'3/24'},'note':'완납'},{'name':'신성균','months':{'2026-01':'1/29','2026-02':'1/29','2026-03':'1/29','2026-04':'1/29','2026-05':'1/29','2026-06':'1/29','2026-07':'1/29','2026-08':'1/29','2026-09':'1/29','2026-10':'1/29','2026-11':'1/29','2026-12':'1/29'},'note':'연납'},{'name':'김철','months':{'2026-01':'면제','2026-02':'면제','2026-03':'면제','2026-04':'면제','2026-05':'면제','2026-06':'면제','2026-07':'면제','2026-08':'면제','2026-09':'면제','2026-10':'면제','2026-11':'면제','2026-12':'면제'},'note':'총무 회비 면제'},{'name':'안유양','months':{'2026-01':'1/25','2026-02':'1/25','2026-03':'1/25','2026-04':'1/25','2026-05':'1/25','2026-06':'1/25','2026-07':'1/25','2026-08':'1/25','2026-09':'1/25','2026-10':'1/25','2026-11':'1/25','2026-12':'1/25'},'note':'연납'},{'name':'남계수','months':{'2026-01':'1/20','2026-02':'1/20','2026-03':'1/20','2026-04':'1/20','2026-05':'1/20','2026-06':'1/20','2026-07':'1/20','2026-08':'1/20','2026-09':'1/20','2026-10':'1/20','2026-11':'1/20','2026-12':'1/20'},'note':'연납'},{'name':'주재영','months':{'2026-01':'2/13','2026-02':'2/13','2026-03':'2/13','2026-04':'2/13','2026-05':'2/13','2026-06':'2/13','2026-07':'2/13','2026-08':'2/13','2026-09':'2/13','2026-10':'2/13','2026-11':'2/13','2026-12':'2/13'},'note':'연납'},{'name':'김철한','months':{'2026-01':'면제','2026-02':'면제','2026-03':'면제','2026-04':'면제','2026-05':'면제','2026-06':'면제','2026-07':'면제','2026-08':'면제','2026-09':'면제','2026-10':'면제','2026-11':'면제','2026-12':'면제'},'note':'재무 회비 면제'},{'name':'우정민','months':{'2026-01':'1/5','2026-02':'2/13','2026-03':'3/12','2026-04':'4/9','2026-05':'6/5','2026-06':'6/5','2026-07':'8/6','2026-08':'8/6','2026-09':'10/14','2026-10':'10/14','2026-11':'10/14','2026-12':'10/14'},'note':'완납'},{'name':'김영래','months':{'2026-01':'2/15','2026-02':'2/15','2026-03':'2/15','2026-04':'2/15','2026-05':'2/15','2026-06':'2/15','2026-07':'2/15','2026-08':'2/15','2026-09':'2/15','2026-10':'2/15','2026-11':'2/15','2026-12':'2/15'},'note':'연납'},{'name':'한도헌','months':{'2026-01':'1/5','2026-02':'1/5','2026-03':'1/5','2026-04':'1/5','2026-05':'1/5','2026-06':'1/5','2026-07':'1/5','2026-08':'1/5','2026-09':'1/5','2026-10':'1/5','2026-11':'1/5','2026-12':'1/5'},'note':'연납'},{'name':'정연수','months':{'2026-01':'1/5','2026-02':'1/5','2026-03':'1/5','2026-04':'1/5','2026-05':'1/5','2026-06':'1/5','2026-07':'1/5','2026-08':'1/5','2026-09':'1/5','2026-10':'1/5','2026-11':'1/5','2026-12':'1/5'},'note':'연납'},{'name':'설재훈(지석)','months':{'2026-01':'1/5','2026-02':'1/5','2026-03':'1/5','2026-04':'1/5','2026-05':'1/5','2026-06':'1/5','2026-07':'1/5','2026-08':'1/5','2026-09':'1/5','2026-10':'1/5','2026-11':'1/5','2026-12':'1/5'},'note':'연납'},{'name':'이창현','months':{'2026-01':'1/5','2026-02':'1/5','2026-03':'1/5','2026-04':'1/5','2026-05':'1/5','2026-06':'1/5','2026-07':'1/5','2026-08':'1/5','2026-09':'1/5','2026-10':'1/5','2026-11':'1/5','2026-12':'1/5'},'note':'연납'},{'name':'이수민','months':{'2026-01':'1/5','2026-02':'1/5','2026-03':'1/5','2026-04':'1/5','2026-05':'1/5','2026-06':'1/5','2026-07':'1/5','2026-08':'1/5','2026-09':'1/5','2026-10':'1/5','2026-11':'1/5','2026-12':'1/5'},'note':'연납'},{'name':'박희범','months':{'2026-01':'12/23','2026-02':'1/23','2026-03':'2/23','2026-04':'3/23','2026-05':'4/23','2026-06':'5/26','2026-07':'6/23','2026-08':'7/23','2026-09':'8/24','2026-10':'9/23','2026-11':'10/23','2026-12':'11/23'},'note':'완납'},{'name':'최원석','months':{'2026-01':'3/1','2026-02':'3/1','2026-03':'3/1','2026-04':'3/1','2026-05':'3/1','2026-06':'3/1','2026-07':'3/1','2026-08':'3/1','2026-09':'3/1','2026-10':'3/1','2026-11':'3/1','2026-12':'3/1'},'note':'연납'},{'name':'강인백','months':{'2026-01':'3/2','2026-02':'3/2','2026-03':'3/2','2026-04':'3/2','2026-05':'3/2','2026-06':'8/15','2026-07':'8/15','2026-08':'8/15','2026-09':'8/15','2026-10':'8/15','2026-11':'11/16','2026-12':'11/16'},'note':'완납'},{'name':'김희중','months':{'2026-01':'1/19','2026-02':'2/13','2026-03':'3/19','2026-04':'4/10','2026-05':'5/8','2026-06':'7/15','2026-07':'7/15','2026-08':'9/17','2026-09':'9/17','2026-10':'9/17','2026-11':'9/17','2026-12':'9/17'},'note':'완납'},{'name':'김초롱','months':{'2026-01':'2/25','2026-02':'2/25','2026-03':'2/25','2026-04':'2/25','2026-05':'2/25','2026-06':'2/25','2026-07':'2/25','2026-08':'2/25','2026-09':'2/25','2026-10':'2/25','2026-11':'2/25','2026-12':'2/25'},'note':'연납'},{'name':'박찬미','months':{'2026-01':'1/29','2026-02':'1/29','2026-03':'1/29','2026-04':'1/29','2026-05':'1/29','2026-06':'1/29','2026-07':'1/29','2026-08':'1/29','2026-09':'1/29','2026-10':'1/29','2026-11':'1/29','2026-12':'1/29'},'note':'연납'},{'name':'김예솔(소은)','months':{'2026-01':'1/19','2026-02':'1/19','2026-03':'1/19','2026-04':'1/19','2026-05':'1/19','2026-06':'1/19','2026-07':'1/19','2026-08':'1/19','2026-09':'1/19','2026-10':'1/19','2026-11':'1/19','2026-12':'1/19'},'note':'연납'},{'name':'박예지','months':{'2026-01':'1/1','2026-02':'1/1','2026-03':'1/1','2026-04':'1/1','2026-05':'1/1','2026-06':'1/1','2026-07':'1/1','2026-08':'1/1','2026-09':'1/1','2026-10':'1/1','2026-11':'1/1','2026-12':'1/1'},'note':'연납'},{'name':'장윤주','months':{'2026-01':'2/19','2026-02':'2/19','2026-03':'4/10','2026-04':'4/10','2026-05':'6/25','2026-06':'6/25','2026-07':'8/15','2026-08':'8/15','2026-09':'10/16','2026-10':'10/16','2026-11':'11/14','2026-12':'11/14'},'note':'완납'},{'name':'주호성','months':{'2026-01':'1/6','2026-02':'2/5','2026-03':'2/5','2026-04':'2/5','2026-05':'2/5','2026-06':'2/5','2026-07':'2/5','2026-08':'2/5','2026-09':'2/5','2026-10':'2/5','2026-11':'2/5','2026-12':'2/5'},'note':'연납'},{'name':'하지혜','months':{'2026-01':'1/16','2026-02':'1/16','2026-03':'1/16','2026-04':'1/16','2026-05':'1/16','2026-06':'1/16','2026-07':'1/16','2026-08':'1/16','2026-09':'1/16','2026-10':'1/16','2026-11':'1/16','2026-12':'1/16'},'note':'연납'},{'name':'용승우','months':{'2026-01':'1/16','2026-02':'1/16','2026-03':'1/16','2026-04':'1/16','2026-05':'1/16','2026-06':'1/16','2026-07':'1/16','2026-08':'1/16','2026-09':'1/16','2026-10':'1/16','2026-11':'1/16','2026-12':'1/16'},'note':'연납'},{'name':'이진혁','months':{'2026-01':'1/2','2026-02':'2/2','2026-03':'3/2','2026-04':'4/1','2026-05':'5/2','2026-06':'6/10','2026-07':'7/1','2026-08':'8/4','2026-09':'9/2','2026-10':'10/1','2026-11':'11/3','2026-12':'11/3'},'note':'완납'},{'name':'이기민','months':{'2026-01':'1/29','2026-02':'2/19','2026-03':'4/9','2026-04':'4/9','2026-05':'6/29','2026-06':'6/29','2026-07':'6/29','2026-08':'9/17','2026-09':'9/17','2026-10':'10/17','2026-11':'11/20','2026-12':'11/20'},'note':'완납'},{'name':'이찬규','months':{'2026-01':'2/27','2026-02':'2/27','2026-03':'2/27','2026-04':'2/27','2026-05':'2/27','2026-06':'2/27','2026-07':'2/27','2026-08':'2/27','2026-09':'2/27','2026-10':'2/27','2026-11':'2/27','2026-12':'2/27'},'note':'연납'},{'name':'강민석','months':{'2026-01':'1/17','2026-02':'3/5','2026-03':'3/5','2026-04':'5/10','2026-05':'5/10','2026-06':'7/5','2026-07':'8/21','2026-08':'8/21','2026-09':'10/9','2026-10':0,'2026-11':0,'2026-12':0},'note':''},{'name':'심현정','months':{'2026-01':'1/8','2026-02':'1/8','2026-03':'1/8','2026-04':'1/8','2026-05':'1/8','2026-06':'1/8','2026-07':'1/8','2026-08':'1/8','2026-09':'1/8','2026-10':'1/8','2026-11':'1/8','2026-12':'1/8'},'note':'연납'},{'name':'김보영','months':{'2026-01':'2/4','2026-02':'2/4','2026-03':'2/4','2026-04':'2/4','2026-05':'2/4','2026-06':'2/4','2026-07':'2/4','2026-08':'2/4','2026-09':'2/4','2026-10':'2/4','2026-11':'2/4','2026-12':'2/4'},'note':'연납'},{'name':'정근영','months':{'2026-01':'2/4','2026-02':'2/4','2026-03':'2/4','2026-04':'2/4','2026-05':'2/4','2026-06':'2/4','2026-07':'2/4','2026-08':'2/4','2026-09':'2/4','2026-10':'2/4','2026-11':'2/4','2026-12':'2/4'},'note':'연납'},{'name':'김예슬','months':{'2026-01':'2/26','2026-02':'2/26','2026-03':'2/26','2026-04':'5/1','2026-05':'5/1','2026-06':'5/1','2026-07':'9/17','2026-08':'9/17','2026-09':'9/17','2026-10':'9/17','2026-11':'9/17','2026-12':'9/17'},'note':'완납'},{'name':'김경민','months':{'2026-01':'1/13','2026-02':'2/8','2026-03':'부상면제','2026-04':'부상면제','2026-05':'부상면제','2026-06':'부상면제','2026-07':'7/9','2026-08':'8/4','2026-09':'10/14','2026-10':'10/14','2026-11':'10/14','2026-12':0},'note':''},{'name':'성유덕','months':{'2026-01':'12/27','2026-02':'2/16','2026-03':'3/9','2026-04':'4/5','2026-05':'5/9','2026-06':'6/8','2026-07':'7/17','2026-08':'8/10','2026-09':'10/13','2026-10':'11/16','2026-11':'11/16','2026-12':0},'note':''},{'name':'구영모','months':{'2026-01':'2/3','2026-02':'2/3','2026-03':'3/1','2026-04':'4/1','2026-05':'6/13','2026-06':'7/9','2026-07':'7/9','2026-08':'8/3','2026-09':'9/1','2026-10':'10/7','2026-11':0,'2026-12':0},'note':''},{'name':'레이날도','months':{'2026-01':'1/5','2026-02':'1/5','2026-03':'1/5','2026-04':'1/5','2026-05':'1/5','2026-06':'1/5','2026-07':'1/5','2026-08':'1/5','2026-09':'1/5','2026-10':'1/5','2026-11':'1/5','2026-12':'1/5'},'note':'연납'},{'name':'최진규','months':{'2026-01':'1/20','2026-02':'1/20','2026-03':'3/13','2026-04':'4/9','2026-05':'4/29','2026-06':'6/10','2026-07':'7/5','2026-08':'8/7','2026-09':'9/18','2026-10':'9/29','2026-11':'11/3','2026-12':'11/20'},'note':'완납'},{'name':'장희준','months':{'2026-01':'1/9','2026-02':'2/6','2026-03':'3/9','2026-04':'4/10','2026-05':'5/8','2026-06':'6/17','2026-07':'7/15','2026-08':'8/17','2026-09':'10/1','2026-10':'10/26','2026-11':'10/26','2026-12':'10/26'},'note':'완납'},{'name':'박종근','months':{'2026-01':'1/5','2026-02':'2/3','2026-03':'3/3','2026-04':'4/1','2026-05':'5/1','2026-06':'6/1','2026-07':'7/1','2026-08':'8/1','2026-09':'8/31','2026-10':'10/5','2026-11':'10/31','2026-12':'11/20'},'note':'완납'},{'name':'추현호','months':{'2026-01':'1/26','2026-02':'2/25','2026-03':'3/25','2026-04':'4/24','2026-05':'5/22','2026-06':'6/25','2026-07':'7/26','2026-08':'8/25','2026-09':'9/28','2026-10':'10/26','2026-11':'11/25','2026-12':'11/25'},'note':'완납'},{'name':'정인범','months':{'2026-01':'2/20','2026-02':'2/20','2026-03':'2/20','2026-04':'4/23','2026-05':'4/23','2026-06':'7/21','2026-07':'7/21','2026-08':'9/1','2026-09':'9/1','2026-10':'11/8','2026-11':'11/8','2026-12':0},'note':''},{'name':'조용민','months':{'2026-01':'1/9','2026-02':'2/1','2026-03':'3/1','2026-04':'4/1','2026-05':'5/1','2026-06':'6/1','2026-07':'7/1','2026-08':'8/1','2026-09':'9/1','2026-10':'10/1','2026-11':'11/1','2026-12':'12/1'},'note':'완납'},{'name':'이건희','months':{'2026-01':'2/10','2026-02':'2/10','2026-03':'2/10','2026-04':'2/12','2026-05':'2/12','2026-06':'2/12','2026-07':'2/12','2026-08':'2/12','2026-09':'2/12','2026-10':'2/12','2026-11':'2/12','2026-12':'2/12'},'note':'연납'},{'name':'정민철','months':{'2026-01':'1/23','2026-02':'1/23','2026-03':'부상면제','2026-04':'부상면제','2026-05':'부상면제','2026-06':'부상면제','2026-07':'6/25','2026-08':'7/24','2026-09':'7/24','2026-10':'10/23','2026-11':'10/23','2026-12':'10/23'},'note':'완납 · +2만(11/25)'},{'name':'나연찬','months':{'2026-01':'2/13','2026-02':'2/13','2026-03':'3/3','2026-04':'4/1','2026-05':'5/4','2026-06':'6/1','2026-07':'7/1','2026-08':'8/3','2026-09':'9/1','2026-10':'10/1','2026-11':'11/2','2026-12':'11/20'},'note':'완납'},{'name':'안홍균','months':{'2026-01':'1/20','2026-02':'2/5','2026-03':'3/13','2026-04':'4/14','2026-05':'5/7','2026-06':'6/2','2026-07':'7/2','2026-08':'8/17','2026-09':'10/11','2026-10':'10/11','2026-11':'11/20','2026-12':'11/20'},'note':'완납'},{'name':'정연웅','months':{'2026-01':'1/9','2026-02':'1/9','2026-03':'1/9','2026-04':'1/9','2026-05':'1/9','2026-06':'1/9','2026-07':'1/9','2026-08':'1/9','2026-09':'1/9','2026-10':'1/9','2026-11':'1/9','2026-12':'1/9'},'note':'연납'},{'name':'권유빈','months':{'2026-01':'1/29','2026-02':'1/29','2026-03':'1/29','2026-04':'1/29','2026-05':'1/29','2026-06':'1/29','2026-07':'1/29','2026-08':'1/29','2026-09':'1/29','2026-10':'1/29','2026-11':'1/29','2026-12':'1/29'},'note':'연납'},{'name':'김명래','months':{'2026-01':'1/5','2026-02':'2/9','2026-03':'2/9','2026-04':'2/9','2026-05':'2/9','2026-06':'2/9','2026-07':'2/9','2026-08':'2/9','2026-09':'2/9','2026-10':'2/9','2026-11':'2/9','2026-12':'2/9'},'note':'연납'},{'name':'홍서희','months':{'2026-01':'1/5','2026-02':'2/10','2026-03':'3/1','2026-04':'3/29','2026-05':'5/8','2026-06':'6/4','2026-07':'6/29','2026-08':'8/15','2026-09':'9/1','2026-10':'10/7','2026-11':'11/15','2026-12':'11/15'},'note':'완납'},{'name':'이새연','months':{'2026-01':'3/10','2026-02':'3/10','2026-03':'3/10','2026-04':'5/8','2026-05':'5/8','2026-06':'7/24','2026-07':'7/24','2026-08':'7/24','2026-09':'11/16','2026-10':'11/16','2026-11':'11/16','2026-12':'11/16'},'note':'완납'},{'name':'임승희','months':{'2026-01':'1/2','2026-02':'2/2','2026-03':'3/2','2026-04':'4/1','2026-05':'5/1','2026-06':'6/1','2026-07':'7/1','2026-08':'8/2','2026-09':'9/1','2026-10':'10/1','2026-11':'11/4','2026-12':'11/20'},'note':'완납'},{'name':'강초은','months':{'2026-01':'1/5','2026-02':'1/5','2026-03':'1/5','2026-04':'1/5','2026-05':'1/5','2026-06':'1/5','2026-07':'1/5','2026-08':'1/5','2026-09':'1/5','2026-10':'1/5','2026-11':'1/5','2026-12':'1/5'},'note':'연납'},{'name':'박소영','months':{'2026-01':'1/21','2026-02':'1/21','2026-03':'1/21','2026-04':'1/21','2026-05':'1/21','2026-06':'1/21','2026-07':'1/21','2026-08':'1/21','2026-09':'1/21','2026-10':'1/21','2026-11':'1/21','2026-12':'1/21'},'note':'연납'},{'name':'최선호','months':{'2026-01':'입회','2026-02':'2/20','2026-03':'2/20','2026-04':'2/20','2026-05':'2/20','2026-06':'2/20','2026-07':'2/20','2026-08':'2/20','2026-09':'2/20','2026-10':'2/20','2026-11':'2/20','2026-12':'2/20'},'note':'완납'},{'name':'김소현','months':{'2026-01':'입회','2026-02':'2/2','2026-03':'2/28','2026-04':'3/28','2026-05':'5/2','2026-06':'5/31','2026-07':'6/28','2026-08':'7/31','2026-09':'9/9','2026-10':'9/28','2026-11':'11/17','2026-12':'11/17'},'note':'완납'},{'name':'박은별','months':{'2026-02':'입회','2026-03':'3/12','2026-04':'5/12','2026-05':'5/12','2026-06':'6/12','2026-07':'8/15','2026-08':'8/15','2026-09':'9/17','2026-10':'11/14','2026-11':'11/14','2026-12':'11/20'},'note':'완납'},{'name':'김범중','months':{'2026-02':'입회','2026-03':'3/12','2026-04':'5/8','2026-05':'5/8','2026-06':'6/17','2026-07':'7/3','2026-08':'8/15','2026-09':'9/17','2026-10':'10/1','2026-11':'11/2','2026-12':'12/1'},'note':'완납'},{'name':'신지용','months':{'2026-02':'입회','2026-03':'3/4','2026-04':'4/4','2026-05':'5/4','2026-06':'6/4','2026-07':'7/4','2026-08':'8/4','2026-09':'9/4','2026-10':'10/4','2026-11':'11/4','2026-12':0},'note':''},{'name':'손승은','months':{'2026-03':'입회','2026-04':'4/11','2026-05':'5/12','2026-06':'7/26','2026-07':'7/26','2026-08':'9/17','2026-09':'9/17','2026-10':'10/16','2026-11':'11/20','2026-12':'11/20'},'note':'완납'},{'name':'이영원','months':{'2026-03':'입회','2026-04':'4/6','2026-05':'6/3','2026-06':'6/3','2026-07':'7/4','2026-08':'8/3','2026-09':'11/20','2026-10':'11/20','2026-11':'11/20','2026-12':'11/20'},'note':'완납'},{'name':'이숙','months':{'2026-03':'입회','2026-04':'3/17','2026-05':'3/17','2026-06':'3/17','2026-07':'3/17','2026-08':'3/17','2026-09':'3/17','2026-10':'3/17','2026-11':'3/17','2026-12':'3/17'},'note':'완납'},{'name':'이상헌','months':{'2026-03':'입회','2026-04':'3/17','2026-05':'3/17','2026-06':'3/17','2026-07':'3/17','2026-08':'3/17','2026-09':'3/17','2026-10':'3/17','2026-11':'3/17','2026-12':'3/17'},'note':'완납'},{'name':'심가연','months':{'2026-06':'입회','2026-07':'7/5','2026-08':'9/2','2026-09':'9/2','2026-10':'11/29','2026-11':'11/29','2026-12':'11/29'},'note':'완납'},{'name':'김고경','months':{'2026-06':'입회','2026-07':'6/27','2026-08':'7/27','2026-09':'11/29','2026-10':'11/29','2026-11':'11/29','2026-12':'11/29'},'note':'완납'},{'name':'임효성','months':{'2026-06':'입회','2026-07':'7/9','2026-08':'8/20','2026-09':'9/22','2026-10':'10/7','2026-11':0,'2026-12':0},'note':''},{'name':'이한영','months':{'2026-06':'입회','2026-07':'7/6','2026-08':'8/5','2026-09':'9/5','2026-10':'10/14','2026-11':'11/2','2026-12':'11/20'},'note':'완납'},{'name':'장유진','months':{'2026-07':'입회','2026-08':'8/3','2026-09':'9/18','2026-10':'10/5','2026-11':'11/20','2026-12':'11/20'},'note':'완납'},{'name':'두경원','months':{'2026-09':'입회','2026-10':'10/2','2026-11':'11/14','2026-12':'11/20'},'note':'완납'},{'name':'김수현','months':{'2026-09':'입회','2026-10':'10/3','2026-11':'11/9','2026-12':0},'note':''},{'name':'김라연','months':{'2026-09':'입회','2026-10':'10/25','2026-11':'11/14','2026-12':0},'note':''},{'name':'김윤성','months':{'2026-09':'입회','2026-10':'10/14','2026-11':'11/9','2026-12':0},'note':''},{'name':'남언석','months':{'2026-09':'입회','2026-10':'10/2','2026-11':'11/2','2026-12':'11/20'},'note':'완납'},{'name':'홍용준','months':{'2026-09':'입회','2026-10':'10/9','2026-11':'11/15','2026-12':0},'note':''},{'name':'이은표','months':{'2026-09':'입회','2026-10':'10/25','2026-11':'11/20','2026-12':'11/20'},'note':'완납'},{'name':'김성욱','months':{'2026-09':'입회','2026-10':'10/22','2026-11':'10/22','2026-12':'10/22'},'note':'완납'},{'name':'정유인','months':{'2026-09':'입회','2026-10':'10/14','2026-11':'11/4','2026-12':'11/20'},'note':'완납'},{'name':'윤수현','months':{'2026-10':'입회','2026-11':'11/15','2026-12':0},'note':''},{'name':'이희진','months':{'2026-01':'1/26','2026-02':'2/25','2026-03':'3/25','2026-04':'4/24','2026-05':'5/22','2026-06':'6/25','2026-07':'7/26','2026-08':'8/25','2026-09':'9/28','2026-10':'10/26','2026-11':'11/25','2026-12':'11/25'},'note':'준회원 · 완납'}],     /* 회비 탭 전용, 이름 표시 허락받음(2026-12-02). {name:'홍길동', months:{'2026-11':20000,'2026-12':0}, note:''}
+                         months 값: 숫자>0 = 납부액, 0 = 미납, '연납'·'면제' 등 문자열 = 납부로 간주해 그대로 표시, 키 없음/null = 해당 없음(가입 전 등) */
+  shuttle: {name:'베스트원 BESTONE 701 (1캔 12개입)', img:'https://img.danuri.io/catalog-image/689/129/003/8a1c3d3e54a34e4ba35e54bcf858ddaa.jpg', url:'https://script.google.com/macros/s/AKfycbzcxxPD7fqYTy-CxB8k-RjudWnv_JNtiadX0t4Ij6eYrhm90jnBqybhORR1ftT5_3-L/exec', /* 이전 주소: https://fly-shuttlecock.web.app/ (2026-12-02 구글 시트 주문 페이지로 교체) */ price:'1타 22,000원 (2026.8.12 가격 인하 기준)'} /* 노션 '셔틀콕 판매 자동화 시스템'·'셔틀콕 금액 정리' */
+};
+const LESSON_DAYS=[1,3]; /* 월,수 */
+
+const TABS=[["home","🏠 홈"],["fee","💰 회비"],["shuttle","🏸 셔틀콕 구입"],["lesson","🎓 레슨"],["sched","📅 클럽 일정"],["comp","🏆 대회"],["guest","🙋 게스트"]];
+const nav=document.getElementById('nav');
+function show(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));
+ nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.id===id));}
+TABS.forEach(([id,l])=>{const b=document.createElement('button');b.textContent=l;b.dataset.id=id;b.setAttribute('role','tab');b.onclick=()=>show(id);nav.appendChild(b)});
+document.querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{e.preventDefault();show(a.dataset.go)});
+show('home');
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function bars(el,rows){const max=Math.max(...rows.map(r=>r[1]));
+ document.getElementById(el).innerHTML=rows.map(([l,n])=>`<div class="bar"><span class="l">${esc(l)}</span><i style="width:${Math.round(n/max*150)}px"></i><span class="n">${n}명</span></div>`).join('');}
+bars('byType',DATA.members.type);bars('byAge',DATA.members.age);
+document.getElementById('stamp').textContent=DATA.stamp;
+
+function tick(){const n=new Date();document.getElementById('clk').textContent=n.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
+ document.getElementById('dt').textContent=n.toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'});}
+tick();setInterval(tick,10000);
+
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+let cur=new Date();cur.setDate(1);
+function renderCal(){const y=cur.getFullYear(),m=cur.getMonth();
+ document.getElementById('calTitle').textContent=`${y}년 ${m+1}월`;
+ const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),today=ymd(new Date());
+ const mk=`${y}-${String(m+1).padStart(2,'0')}`;
+ const notionLessons=DATA.events.some(e=>e.t==='레슨'&&e.d.startsWith(mk)); /* 노션에 레슨일이 있으면 그 날짜만 사용 */
+ let h=['일','월','화','수','목','금','토'].map(w=>`<div class="h">${w}</div>`).join('');
+ for(let i=0;i<first;i++)h+='<div class="d x"></div>';
+ for(let d=1;d<=days;d++){const dt=new Date(y,m,d),k=ymd(dt),w=dt.getDay();
+  const evs=DATA.events.filter(e=>e.d===k);const closed=evs.some(e=>e.t==='휴관');
+  let tags=evs.map(e=>`<span class="tag t-${esc(e.t)}">${esc(e.n||e.t)}</span>`).join('');
+  if(!closed&&!evs.some(e=>e.t==='레슨')&&w>=1&&w<=5)tags=(!notionLessons&&LESSON_DAYS.includes(w)?'<span class="tag t-레슨">레슨</span>':'<span class="tag t-운동">자율운동</span>')+tags;
+  h+=`<div class="d ${w===0?'sun':w===6?'sat':''} ${k===today?'today':''}"><b>${d}</b><br>${tags}</div>`;}
+ document.getElementById('cal').innerHTML=h;}
+document.getElementById('prev').onclick=e=>{e.preventDefault();cur.setMonth(cur.getMonth()-1);renderCal()};
+document.getElementById('next').onclick=e=>{e.preventDefault();cur.setMonth(cur.getMonth()+1);renderCal()};
+renderCal();
+
+const up=DATA.events.filter(e=>e.d>=ymd(new Date())&&e.t!=='레슨').sort((a,b)=>a.d<b.d?-1:1)[0];
+if(up){document.getElementById('nextEv').textContent=up.n;document.getElementById('nextEvD').textContent=up.d+' · '+up.t;}
+else document.getElementById('nextEv').textContent='등록된 일정 없음';
+
+const empty=t=>`<div class="empty">${t}</div>`;
+const COMP_NAMES=["강릉 경포배","강릉시민배","속초 설악배","양양송이배","고성 통일배","삼척 해양동굴배","태백산배","평창 HAPPY700","제6회 횡성 오픈 배드민턴 대회","횡성 한우배","홍천 무궁화배","원주 치악배","영월 동강배","춘천 소양강배","인제 내린천배","철원배 오픈","대통령기 전국선수권"];
+const isUrl=u=>/^https:\/\//.test(u||'');
+const compInfo=n=>DATA.comps.find(c=>c.n===n)||{n};
+const cm=document.getElementById('cm'),cmb=document.getElementById('cmb');
+function openComp(n){const c=compInfo(n);
+ const row=(k,v)=>v?`<tr><td>${k}</td><td>${esc(v)}</td></tr>`:'';
+ const rows=row('대회일',c.d)+row('신청마감',c.due)+row('장소',c.place);
+ const b1=isUrl(c.link)?`<a class="btn" href="${esc(c.link)}" target="_blank" rel="noopener">📝 참가신청서 작성</a>`:isUrl(DATA.compSignup)?`<a class="btn" href="${esc(DATA.compSignup)}" target="_blank" rel="noopener">📝 신청 페이지로 가기</a>`:`<span class="btn off">📝 신청서 준비 중</span>`;
+ const b2=isUrl(c.rules)?`<a class="btn alt" href="${esc(c.rules)}" target="_blank" rel="noopener">📄 대회요강 보기</a>`:`<span class="btn off">📄 요강 준비 중</span>`;
+ cmb.innerHTML=`<h2>🏆 ${esc(c.n)}</h2>${rows?`<table>${rows}</table>`:''}${c.memo?`<div class="note">${esc(c.memo)}</div>`:''}<div style="margin-top:14px">${b1}${b2}</div><div class="note" style="background:#f4f7f2;border-color:var(--line);color:var(--mut)">참가비 금액·입금 방법은 대회 공지(밴드)를 확인해 주세요. 입금 계좌는 이 화면 아래 '참가비 입금 계좌'에 있어요.</div>`;
+ cm.hidden=false;}
+const closeComp=()=>{cm.hidden=true};
+document.getElementById('cmx').onclick=closeComp;cm.onclick=e=>{if(e.target===cm)closeComp()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeComp()});
+const monthKey=n=>{const c=compInfo(n),v=(c.d||c.due||'').slice(0,7);return /^\d{4}-\d{2}$/.test(v)?v:'';};
+function monthGroups(){const g={};COMP_NAMES.forEach(n=>{(g[monthKey(n)]=g[monthKey(n)]||[]).push(n)});
+ const keys=Object.keys(g).filter(k=>k).sort();if(g[''])keys.push('');
+ return keys.map(k=>`<div class="mg"><div class="mh">${k?`${k.slice(0,4)}년 ${+k.slice(5)}월`:'일정 미정'}<small>${g[k].length}개</small></div><div class="chips">${g[k].map(n=>`<button type="button" class="chip ${DATA.comps.some(c=>c.n===n)?'on':''}" data-comp="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`).join('');}
+const cl=document.getElementById('compList');
+cl.innerHTML=(DATA.comps.length?`<table><tr><th>대회 <small style="font-weight:400">(이름을 누르세요)</small></th><th>날짜</th><th>신청마감</th><th>장소</th><th></th></tr>${DATA.comps.map(c=>`<tr><td><button type="button" class="cname" data-comp="${esc(c.n)}">${esc(c.n)}</button></td><td>${esc(c.d||'-')}</td><td>${esc(c.due||'-')}</td><td>${esc(c.place||'-')}</td><td>${isUrl(c.link)?`<a class="btn" href="${esc(c.link)}" target="_blank" rel="noopener">신청</a>`:''}</td></tr>`).join('')}</table>`
+ :empty('예정된 대회가 아직 없어요. 일정이 정해지면 여기에 표시됩니다.'))+
+ `<p style="font-size:13px;color:var(--mut);margin:14px 0 4px">대회별 신청서·요강 (월별 · 이름을 누르세요)</p>${monthGroups()}`;
+cl.querySelectorAll('[data-comp]').forEach(b=>b.onclick=()=>openComp(b.dataset.comp));
+document.getElementById('compStatus').innerHTML=DATA.compStatus.length?`<table><tr><th>대회</th><th>종목/급수</th><th>참가비</th></tr>${DATA.compStatus.map(s=>`<tr><td>${esc(s.comp)}</td><td>${esc(s.team)}</td><td>${s.paid?'✅ 납부':'⏳ 미확인'}</td></tr>`).join('')}</table>`:empty('현재 접수 중인 대회 신청이 없어요.');
+
+const gb=document.getElementById('guestBtn');
+if(/^https:\/\//.test(DATA.guestForm))gb.href=DATA.guestForm;
+else{gb.classList.add('off');gb.textContent='🙋 신청서 준비 중';document.getElementById('guestNote').textContent='시범 운영 공지 후 신청서가 열립니다. 신청 후 임원 승인이 나면 확정됩니다.';}
+document.getElementById('guestList').innerHTML=DATA.guests.length?`<table><tr><th>방문일</th><th>게스트 급수</th><th>상태</th></tr>${DATA.guests.map(g=>`<tr><td>${esc(g.d)}</td><td>${esc(g.grade)}</td><td>${esc(g.status)}</td></tr>`).join('')}</table>`:empty('예정된 게스트 방문이 없어요.');
+
+const FM=DATA.feeMembers||[];
+const FMONTHS=[...new Set(FM.flatMap(x=>Object.keys(x.months||{})))].sort();
+const fstat=v=>v==null||v===''?'na':(v===0||v==='0'||v==='미납')?'no':'ok';
+function unpaidStreak(x){let n=0;for(let i=FMONTHS.length-1;i>=0;i--){const st=fstat((x.months||{})[FMONTHS[i]]);if(st==='no')n++;else if(st==='ok')break;}return n;}
+if(!DATA.fees.length&&FM.length)DATA.fees=FMONTHS.map(m=>{const t=FM.filter(x=>fstat((x.months||{})[m])!=='na');return {m,target:t.length,paid:t.filter(x=>fstat(x.months[m])==='ok').length,yearly:t.filter(x=>x.months[m]==='연납').length};}).filter(f=>f.target);
+{const F=(DATA.finance||[]).slice().sort((a,b)=>a.m<b.m?1:-1);const w=n=>(+n||0).toLocaleString()+'원';
+const items=(arr,c)=>(arr||[]).map(i=>`<tr><td>${esc(i.n)}${i.note?` <small style="color:var(--mut)">(${esc(i.note)})</small>`:''}</td><td style="text-align:right;color:${c}">${w(i.amt)}</td></tr>`).join('');
+document.getElementById('finList').innerHTML=F.length?F.map((f,i)=>`<details ${i?'':'open'} style="margin:6px 0"><summary style="cursor:pointer;font-weight:700">${+f.m.slice(5)}월 결산 · 잔액 ${w(f.balance)}</summary>
+<table style="margin-top:6px"><tr><td>전월 이월</td><td style="text-align:right">${w(f.prev)}</td></tr><tr><th colspan="2">수입 ${w(f.income)}</th></tr>${items(f.incomeItems,'var(--g2)')}<tr><th colspan="2">지출 ${w(f.expense)}</th></tr>${items(f.expenseItems,'var(--red)')}<tr><td><b>잔액(다음 달 이월)</b></td><td style="text-align:right"><b>${w(f.balance)}</b></td></tr></table></details>`).join(''):empty('재무 결산 자료가 등록되면 여기에 표시됩니다.');}
+{const LS=(DATA.lessons||[]).slice().sort((a,b)=>a.m<b.m?1:-1);const lm=document.getElementById('lessonMonths'),ll=document.getElementById('lessonList');
+ const cur=ymd(new Date()).slice(0,7);let sel=(LS.find(x=>x.m===cur)||LS[0]||{}).m;
+ const draw=()=>{lm.innerHTML=LS.map(x=>`<button type="button" class="chip ${x.m===sel?'on':''}" data-lm="${x.m}">${x.m.slice(2,4)}년 ${+x.m.slice(5)}월</button>`).join('');
+  const x=LS.find(y=>y.m===sel);ll.innerHTML=x?`<div class="mh">${x.m.slice(0,4)}년 ${+x.m.slice(5)}월<small>${x.names.length} / ${DATA.lessonCap}명</small></div><table><tr><th style="width:60px">순번</th><th>이름</th></tr>${x.names.map((n,i)=>`<tr><td>${i+1}</td><td><button type="button" class="cname" data-ln="${esc(n)}">${esc(n)}</button></td></tr>`).join('')}</table><div class="flegend">이름을 누르면 그해 레슨 받은 횟수를 볼 수 있어요.</div>`:empty('등록된 레슨 명단이 없어요.');};
+ lm.onclick=e=>{const b=e.target.closest('[data-lm]');if(b){sel=b.dataset.lm;draw();}};draw();
+ ll.onclick=e=>{const b=e.target.closest('[data-ln]');if(!b)return;const n=b.dataset.ln,y=sel.slice(0,4);
+  const ms=LS.filter(x=>x.m.startsWith(y)).map(x=>x.m).sort();const got=ms.filter(m=>LS.find(x=>x.m===m).names.includes(n));
+  const grid=ms.map(m=>{const on=got.includes(m);return `<div style="text-align:center;padding:8px 0;border-radius:9px;font-size:13px;${on?'background:var(--g);color:#fff;font-weight:700':'background:#f1f4ef;color:var(--mut)'}">${+m.slice(5)}월<br>${on?'✓':'–'}</div>`}).join('');
+  cmb.innerHTML=`<h2>🎓 ${esc(n)}</h2><div class="kpi" style="margin-bottom:12px"><small>${y}년 레슨</small><b>${got.length}회</b><small>${ms.length}개월 중 · 월 단위 신청 기준</small></div><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px">${grid}</div>`;
+  cm.hidden=false;};
+ const hk=document.getElementById('homeLesson');const hx=LS.find(y=>y.m===cur);if(hk&&hx){hk.querySelector('h3').textContent=`${+cur.slice(5)}월 레슨 신청`;hk.querySelector('b').textContent=`${hx.names.length} / ${DATA.lessonCap}명`;}}
+document.getElementById('feeMemberList').innerHTML=FM.length?(()=>{
+ const rows=FM.map(x=>{const k=unpaidStreak(x);return `<tr class="${k>=3?'warn':''}"><td>${esc(x.name)}${k>=3?` ⚠️ ${k}개월 연속 미납`:''}</td>${FMONTHS.map(m=>{const v=(x.months||{})[m],st=fstat(v);return `<td class="${st}">${st==='na'?'–':st==='no'?'미납':typeof v==='number'?v.toLocaleString():esc(v)}</td>`}).join('')}<td style="text-align:left">${esc(x.note||'')}</td></tr>`}).join('');
+ const warn=FM.filter(x=>unpaidStreak(x)>=3).length;
+ return `${warn?`<div class="note" style="margin:0 0 8px">3개월 이상 연속 미납 ${warn}명 (회칙상 회원자격 상실 대상일 수 있어요)</div>`:''}<div class="fwrap"><table class="ftab"><tr><th>이름</th>${FMONTHS.map(m=>`<th>${+m.slice(5)}월</th>`).join('')}<th style="text-align:left">비고</th></tr>${rows}</table></div><div class="flegend">숫자 = 납부액(원) · <span style="color:var(--red)">미납</span> · – = 해당 없음${DATA.feeUpdated?` · 반영: ${esc(DATA.feeUpdated)}`:''}</div>`})()
+ :empty('회비 납부 현황 폴더에 이미지가 들어오면 회원별 납부 현황이 여기에 표시됩니다.');
+document.getElementById('feeList').innerHTML=DATA.fees.length?DATA.fees.map(f=>{const r=Math.round(f.paid/f.target*100);
+ return `<div class="bar"><span class="l">${esc(f.m)}</span><i style="width:${r*2}px"></i><span class="n">${r}% (${f.paid}/${f.target}명${f.yearly?`, 연납 ${f.yearly}`:''})</span></div>`}).join('')
+ :empty('월별 납부율이 등록되면 여기에 표시됩니다. ');
+
+
+document.getElementById('shPrice').textContent=DATA.shuttle.price;
+document.getElementById('shName').textContent=DATA.shuttle.name||'';{const im=document.getElementById('shImg');if(DATA.shuttle.img)im.src=DATA.shuttle.img;else im.style.display='none';}
+{const f=document.getElementById('csFrame'),l=document.getElementById('csLink');if(isUrl(DATA.compSignup)){f.src=DATA.compSignup;l.href=DATA.compSignup;}else document.getElementById('csCard').style.display='none';}
+const sb=document.getElementById('shBtn');
+if(isUrl(DATA.shuttle.url)){sb.href=DATA.shuttle.url;document.getElementById('shFrame').src=DATA.shuttle.url;}else{sb.removeAttribute('href');sb.textContent='구입 페이지 준비 중';document.getElementById('shFrame').style.display='none';}
+const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>';
+function legacyCopy(t){const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0';
+ document.body.appendChild(a);a.focus();a.select();a.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok;}
+async function copyText(t){
+ if(legacyCopy(t))return true;                       /* 1순위: 클릭 즉시 복사 (대부분의 환경) */
+ try{await navigator.clipboard.writeText(t);return true}catch(e){} /* 2순위: 최신 방식 */
+ return false;}
+document.querySelectorAll('.cp').forEach(b=>{b.innerHTML=ICON;
+ b.onclick=async()=>{const m=b.nextElementSibling,num=b.previousElementSibling;
+  const ok=await copyText(b.dataset.copy);
+  if(ok){b.classList.add('ok');m.textContent='복사됨 ✓'}
+  else{const r=document.createRange();r.selectNodeContents(num);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);m.textContent='선택됨 · Ctrl+C로 복사'}
+  setTimeout(()=>{b.classList.remove('ok');m.textContent=''},ok?1800:5000);};});
+</script>
+</body>
+</html>
