@@ -222,7 +222,7 @@ const DATA = {
     type: [["직장인",50],["대학(원)생",34]],
     age: [["20대",52],["30대",13],["40대",7],["45+",3],["50대",4],["55+",3],["60대",2]]
   },
-  /* 클럽 일정(대시보드) DB: {d:'YYYY-MM-DD', t:'레슨|휴관|대회|행사|기타', n:'이름'} */
+  /* 클럽 일정: 구글 시트 '솔올 레슨·클럽 일정' > '클럽 일정' 탭을 열 때마다 새로 읽어 덮어씀(아래 SHEET 부분). 여기 값은 시트를 못 읽을 때 쓰는 예비본. {d:'YYYY-MM-DD', t:'레슨|휴관|대회|행사|기타', n:'이름'} */
   events: [
     {d:'2026-12-02',t:'레슨',n:'레슨'},{d:'2026-12-03',t:'레슨',n:'레슨'},
     {d:'2026-12-04',t:'행사',n:'총회'},
@@ -242,7 +242,7 @@ const DATA = {
   finance: [         /* 재무 '월별 클럽 재정 결산' 이미지. {m, prev:전월이월, income, expense, balance:잔액, incomeItems:[{n,amt,note}], expenseItems:[{n,amt,note}]} */
     {m:'2026-11', prev:8799799, income:1460000, expense:564260, balance:9695539, incomeItems:[{n:'월회비', amt:1460000, note:''}], expenseItems:[{n:'강릉시협회비', amt:100000, note:''},{n:'체육관사용대금', amt:400000, note:'가톨릭관동대'},{n:'이벤트 상품', amt:64260, note:'빼빼로데이'}]}
   ],
-  /* 레슨 신청 명단: 노션 '26년 레슨' DB의 월별 페이지 표. 레슨 탭에 한해 이름 표시 허락받음(2026-12-02) */
+  /* 레슨 신청 명단: 구글 시트 '솔올 레슨·클럽 일정' > '레슨 인원' 탭에서 새로 읽음(예비본은 2026-12-04 노션에서 옮긴 내용). 레슨 탭에 한해 이름 표시 허락받음(2026-12-02) */
   lessonCap: 18,
   lessons: [
     {m:'2026-12', names:'김철한 장윤주 이찬규 정선희 강초은 김희중(지윤) 나연찬 김라연 김수현 이은표 최원석 한도헌 안홍균'.split(' ')},
@@ -289,7 +289,7 @@ function renderCal(){const y=cur.getFullYear(),m=cur.getMonth();
  document.getElementById('calTitle').textContent=`${y}년 ${m+1}월`;
  const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),today=ymd(new Date());
  const mk=`${y}-${String(m+1).padStart(2,'0')}`;
- const notionLessons=DATA.events.some(e=>e.t==='레슨'&&e.d.startsWith(mk)); /* 노션에 레슨일이 있으면 그 날짜만 사용 */
+ const notionLessons=DATA.events.some(e=>e.t==='레슨'&&e.d.startsWith(mk)); /* 일정 시트에 그 달 레슨일이 있으면 그 날짜만 사용 */
  let h=['일','월','화','수','목','금','토'].map(w=>`<div class="h">${w}</div>`).join('');
  for(let i=0;i<first;i++)h+='<div class="d x"></div>';
  for(let d=1;d<=days;d++){const dt=new Date(y,m,d),k=ymd(dt),w=dt.getDay();
@@ -302,9 +302,10 @@ document.getElementById('prev').onclick=e=>{e.preventDefault();cur.setMonth(cur.
 document.getElementById('next').onclick=e=>{e.preventDefault();cur.setMonth(cur.getMonth()+1);renderCal()};
 renderCal();
 
-const up=DATA.events.filter(e=>e.d>=ymd(new Date())&&e.t!=='레슨').sort((a,b)=>a.d<b.d?-1:1)[0];
+function renderNext(){const up=DATA.events.filter(e=>e.d>=ymd(new Date())&&e.t!=='레슨').sort((a,b)=>a.d<b.d?-1:1)[0];
 if(up){document.getElementById('nextEv').textContent=up.n;document.getElementById('nextEvD').textContent=up.d+' · '+up.t;}
-else document.getElementById('nextEv').textContent='등록된 일정 없음';
+else document.getElementById('nextEv').textContent='등록된 일정 없음';}
+renderNext();
 
 const empty=t=>`<div class="empty">${t}</div>`;
 const COMP_NAMES=["강릉 경포배","강릉시민배","속초 설악배","양양송이배","고성 통일배","삼척 해양동굴배","태백산배","평창 HAPPY700","제6회 횡성 오픈 배드민턴 대회","횡성 한우배","홍천 무궁화배","원주 치악배","영월 동강배","춘천 소양강배","인제 내린천배","철원배 오픈","대통령기 전국선수권"];
@@ -325,11 +326,12 @@ const monthKey=n=>{const c=compInfo(n),v=(c.d||c.due||'').slice(0,7);return /^\d
 function monthGroups(){const g={};COMP_NAMES.forEach(n=>{(g[monthKey(n)]=g[monthKey(n)]||[]).push(n)});
  const keys=Object.keys(g).filter(k=>k).sort();if(g[''])keys.push('');
  return keys.map(k=>`<div class="mg"><div class="mh">${k?`${k.slice(0,4)}년 ${+k.slice(5)}월`:'일정 미정'}<small>${g[k].length}개</small></div><div class="chips">${g[k].map(n=>`<button type="button" class="chip ${DATA.comps.some(c=>c.n===n)?'on':''}" data-comp="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`).join('');}
-const cl=document.getElementById('compList');
+function renderComps(){const cl=document.getElementById('compList');
 cl.innerHTML=(DATA.comps.length?`<table><tr><th>대회 <small style="font-weight:400">(이름을 누르세요)</small></th><th>날짜</th><th>신청마감</th><th>장소</th><th></th></tr>${DATA.comps.map(c=>`<tr><td><button type="button" class="cname" data-comp="${esc(c.n)}">${esc(c.n)}</button></td><td>${esc(c.d||'-')}</td><td>${esc(c.due||'-')}</td><td>${esc(c.place||'-')}</td><td>${isUrl(c.link)?`<a class="btn" href="${esc(c.link)}" target="_blank" rel="noopener">신청</a>`:''}</td></tr>`).join('')}</table>`
  :empty('예정된 대회가 아직 없어요. 일정이 정해지면 여기에 표시됩니다.'))+
  `<p style="font-size:13px;color:var(--mut);margin:14px 0 4px">대회별 신청서·요강 (월별 · 이름을 누르세요)</p>${monthGroups()}`;
-cl.querySelectorAll('[data-comp]').forEach(b=>b.onclick=()=>openComp(b.dataset.comp));
+cl.querySelectorAll('[data-comp]').forEach(b=>b.onclick=()=>openComp(b.dataset.comp));}
+renderComps();
 document.getElementById('compStatus').innerHTML=DATA.compStatus.length?`<table><tr><th>대회</th><th>종목/급수</th><th>참가비</th></tr>${DATA.compStatus.map(s=>`<tr><td>${esc(s.comp)}</td><td>${esc(s.team)}</td><td>${s.paid?'✅ 납부':'⏳ 미확인'}</td></tr>`).join('')}</table>`:empty('현재 접수 중인 대회 신청이 없어요.');
 
 const gb=document.getElementById('guestBtn');
@@ -346,7 +348,7 @@ if(!DATA.fees.length&&FM.length)DATA.fees=FMONTHS.map(m=>{const t=FM.filter(x=>f
 const items=(arr,c)=>(arr||[]).map(i=>`<tr><td>${esc(i.n)}${i.note?` <small style="color:var(--mut)">(${esc(i.note)})</small>`:''}</td><td style="text-align:right;color:${c}">${w(i.amt)}</td></tr>`).join('');
 document.getElementById('finList').innerHTML=F.length?F.map((f,i)=>`<details ${i?'':'open'} style="margin:6px 0"><summary style="cursor:pointer;font-weight:700">${+f.m.slice(5)}월 결산 · 잔액 ${w(f.balance)}</summary>
 <table style="margin-top:6px"><tr><td>전월 이월</td><td style="text-align:right">${w(f.prev)}</td></tr><tr><th colspan="2">수입 ${w(f.income)}</th></tr>${items(f.incomeItems,'var(--g2)')}<tr><th colspan="2">지출 ${w(f.expense)}</th></tr>${items(f.expenseItems,'var(--red)')}<tr><td><b>잔액(다음 달 이월)</b></td><td style="text-align:right"><b>${w(f.balance)}</b></td></tr></table></details>`).join(''):empty('재무 결산 자료가 등록되면 여기에 표시됩니다.');}
-{const LS=(DATA.lessons||[]).slice().sort((a,b)=>a.m<b.m?1:-1);const lm=document.getElementById('lessonMonths'),ll=document.getElementById('lessonList');
+function renderLessons(){{const LS=(DATA.lessons||[]).slice().sort((a,b)=>a.m<b.m?1:-1);const lm=document.getElementById('lessonMonths'),ll=document.getElementById('lessonList');
  const cur=ymd(new Date()).slice(0,7);let sel=(LS.find(x=>x.m===cur)||LS[0]||{}).m;
  const draw=()=>{lm.innerHTML=LS.map(x=>`<button type="button" class="chip ${x.m===sel?'on':''}" data-lm="${x.m}">${x.m.slice(2,4)}년 ${+x.m.slice(5)}월</button>`).join('');
   const x=LS.find(y=>y.m===sel);ll.innerHTML=x?`<div class="mh">${x.m.slice(0,4)}년 ${+x.m.slice(5)}월<small>${x.names.length} / ${DATA.lessonCap}명</small></div><table><tr><th style="width:60px">순번</th><th>이름</th></tr>${x.names.map((n,i)=>`<tr><td>${i+1}</td><td><button type="button" class="cname" data-ln="${esc(n)}">${esc(n)}</button></td></tr>`).join('')}</table><div class="flegend">이름을 누르면 그해 레슨 받은 횟수를 볼 수 있어요.</div>`:empty('등록된 레슨 명단이 없어요.');};
@@ -356,7 +358,8 @@ document.getElementById('finList').innerHTML=F.length?F.map((f,i)=>`<details ${i
   const grid=ms.map(m=>{const on=got.includes(m);return `<div style="text-align:center;padding:8px 0;border-radius:9px;font-size:13px;${on?'background:var(--g);color:#fff;font-weight:700':'background:#f1f4ef;color:var(--mut)'}">${+m.slice(5)}월<br>${on?'✓':'–'}</div>`}).join('');
   cmb.innerHTML=`<h2>🎓 ${esc(n)}</h2><div class="kpi" style="margin-bottom:12px"><small>${y}년 레슨</small><b>${got.length}회</b><small>${ms.length}개월 중 · 월 단위 신청 기준</small></div><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px">${grid}</div>`;
   cm.hidden=false;};
- const hk=document.getElementById('homeLesson');const hx=LS.find(y=>y.m===cur);if(hk&&hx){hk.querySelector('h3').textContent=`${+cur.slice(5)}월 레슨 신청`;hk.querySelector('b').textContent=`${hx.names.length} / ${DATA.lessonCap}명`;}}
+ const hk=document.getElementById('homeLesson');const hx=LS.find(y=>y.m===cur);if(hk&&hx){hk.querySelector('h3').textContent=`${+cur.slice(5)}월 레슨 신청`;hk.querySelector('b').textContent=`${hx.names.length} / ${DATA.lessonCap}명`;}}}
+renderLessons();
 document.getElementById('feeMemberList').innerHTML=FM.length?(()=>{
  const OM=m=>FMONTHS.indexOf(m)<FMONTHS.length-3?' om':'';
  const rows=FM.map(x=>{const k=unpaidStreak(x);return `<tr class="${k>=3?'warn':''}" data-n="${esc(x.name)}"><td>${esc(x.name)}${k>=3?` ⚠️ ${k}개월 연속 미납`:''}</td>${FMONTHS.map(m=>{const v=(x.months||{})[m],st=fstat(v);return `<td class="${st}${OM(m)}">${st==='na'?'–':st==='no'?'미납':typeof v==='number'?v.toLocaleString():esc(v)}</td>`}).join('')}<td class="nt" style="text-align:left">${esc(x.note||'')}</td></tr>`}).join('');
@@ -377,13 +380,14 @@ document.getElementById('feeList').innerHTML=DATA.fees.length?DATA.fees.map(f=>{
 document.getElementById('shPrice').textContent=DATA.shuttle.price;
 document.getElementById('shName').textContent=DATA.shuttle.name||'';{const im=document.getElementById('shImg');if(DATA.shuttle.img)im.src=DATA.shuttle.img;else im.style.display='none';}
 {const f=document.getElementById('csFrame'),l=document.getElementById('csLink');if(isUrl(DATA.compSignup)){f.src=DATA.compSignup;l.href=DATA.compSignup;document.getElementById('csBtn').href=DATA.compSignup;}else document.getElementById('csCard').style.display='none';}
-{const RC=DATA.comps.filter(c=>isUrl(c.rules)),card=document.getElementById('rulesCard');
+function renderRules(){{const RC=DATA.comps.filter(c=>isUrl(c.rules)),card=document.getElementById('rulesCard');
  if(!RC.length)card.style.display='none';else{const pick=document.getElementById('rulesPick'),btn=document.getElementById('rulesBtn'),fr=document.getElementById('rulesFrame'),K=/KAKAOTALK/i.test(navigator.userAgent);
   if(K)fr.style.display='none';
   const sel=i=>{const c=RC[i];btn.textContent=`📄 ${c.n} 요강 보기`;if(K){btn.href='kakaotalk://web/openExternal?url='+encodeURIComponent(c.rules);btn.removeAttribute('target');}else btn.href=c.rules;
    if(!K&&fr.dataset.u!==c.rules){fr.src=c.rules;fr.dataset.u=c.rules;}pick.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',j===i));};
   pick.innerHTML=RC.length>1?RC.map((c,i)=>`<button type="button" class="chip" data-ri="${i}">${esc(c.n)}</button>`).join(''):'';if(RC.length<2)pick.style.display='none';
-  pick.onclick=e=>{const b=e.target.closest('[data-ri]');if(b)sel(+b.dataset.ri);};sel(0);}}
+  pick.onclick=e=>{const b=e.target.closest('[data-ri]');if(b)sel(+b.dataset.ri);};sel(0);}}}
+renderRules();
 const sb=document.getElementById('shBtn');
 if(isUrl(DATA.shuttle.url)){sb.href=DATA.shuttle.url;document.getElementById('shBtn2').href=DATA.shuttle.url;document.getElementById('shFrame').src=DATA.shuttle.url;}else{sb.removeAttribute('href');sb.textContent='구입 페이지 준비 중';document.getElementById('shFrame').style.display='none';}
 /* 카카오톡 인앱 브라우저: 외부 페이지(구글 Apps Script)를 기본 브라우저로 열기 */
@@ -403,6 +407,20 @@ document.querySelectorAll('.cp').forEach(b=>{b.innerHTML=ICON;
   if(ok){b.classList.add('ok');m.textContent='복사됨 ✓'}
   else{const r=document.createRange();r.selectNodeContents(num);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);m.textContent='선택됨 · Ctrl+C로 복사'}
   setTimeout(()=>{b.classList.remove('ok');m.textContent=''},ok?1800:5000);};});
+/* ===== 구글 시트 "솔올 레슨·클럽 일정"에서 클럽 일정·대회·레슨 인원을 새로 읽기 =====
+   게스트 신청 웹 앱 주소?schedule 이 시트 내용을 돌려줌. 못 읽으면 위 DATA 예비본을 그대로 보여 줌. */
+(function(){const u=isUrl(DATA.guestForm)?DATA.guestForm+'?schedule':'';if(!u||!window.fetch)return;
+ const wd=s=>'일월화수목금토'[new Date(s+'T12:00:00').getDay()];
+ const next=d=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+1);return ymd(x);};
+ fetch(u).then(r=>r.json()).then(j=>{if(!j||!j.ok||!Array.isArray(j.rows))return;
+  const ev=[];j.rows.forEach(r=>{const b=r.e||r.s;for(let d=r.s,k=0;d<=b&&k<120;d=next(d),k++)ev.push({d,t:r.t,n:r.n||r.t});});
+  DATA.events=ev;
+  const today=ymd(new Date());
+  DATA.comps=j.rows.filter(r=>r.t==='대회'&&(r.e||r.s)>=today).map(r=>{const dd=(r.due||'').slice(0,10),tm=(r.due||'').slice(11,16);
+   return {n:r.n,d:r.s+(r.e?' ~ '+r.e.slice(5):'')+' ('+wd(r.s)+(r.e?'·'+wd(r.e):'')+')',due:dd?dd+' ('+wd(dd)+')'+(tm&&tm!=='00:00'?' '+tm:''):'',place:r.place||'',link:r.link||'',rules:r.rules||'',memo:r.memo||''};});
+  if(Array.isArray(j.lessons)&&j.lessons.length)DATA.lessons=j.lessons;
+  renderCal();renderNext();renderComps();renderLessons();renderRules();
+ }).catch(()=>{});})();
 </script>
 </body>
 </html>
