@@ -333,7 +333,7 @@ const DATA = {
   compStatus: [],     /* {comp, team:'종목/급수', paid:true|false} — 이름 대신 팀 수만 */
   compSignup: 'https://script.google.com/macros/s/AKfycbyrD37l6B9-My02UIAXWEeQUULsVygMDkUAjVt7yvMpfKWQiGzz9BH835p_eyVfPtgt/exec', /* 회원용 대회 신청 페이지(구글 Apps Script, 2026-12-02) */
   guestForm: "https://script.google.com/macros/s/AKfycbz3FOjFpyf_Ymxirl-A8k0hSWtlzAYCyzhLzvlwiZCgi-MUBK6F1FzpmuSlxgjeqQ4UXQ/exec",      /* 노션 게스트 신청서 공유 링크 */
-  guests: [],         /* {d, grade, status} — 이름 미표시 */
+  guests: [],         /* {d, guest, club} — 열 때 게스트 신청 웹 앱 ?guests 에서 새로 읽음 */
   fees: [],           /* {m, target, paid, yearly} — 비어 있으면 feeMembers에서 자동 계산 */
   finance: [         /* 재무 '월별 클럽 재정 결산' 이미지. {m, prev:전월이월, income, expense, balance:잔액, incomeItems:[{n,amt,note}], expenseItems:[{n,amt,note}]} */
     {m:'2026-11', prev:8799799, income:1460000, expense:564260, balance:9695539, incomeItems:[{n:'월회비', amt:1460000, note:''}], expenseItems:[{n:'강릉시협회비', amt:100000, note:''},{n:'체육관사용대금', amt:400000, note:'가톨릭관동대'},{n:'이벤트 상품', amt:64260, note:'빼빼로데이'}]}
@@ -432,7 +432,13 @@ document.getElementById('compStatus').innerHTML=DATA.compStatus.length?`<table><
 const gb=document.getElementById('guestBtn');
 if(/^https:\/\//.test(DATA.guestForm))gb.href=DATA.guestForm;
 else{gb.classList.add('off');gb.textContent='🙋 신청서 준비 중';document.getElementById('guestNote').textContent='시범 운영 공지 후 신청서가 열립니다.';}
-document.getElementById('guestList').innerHTML=DATA.guests.length?`<table><tr><th>방문일</th><th>게스트 급수</th><th>상태</th></tr>${DATA.guests.map(g=>`<tr><td>${esc(g.d)}</td><td>${esc(g.grade)}</td><td>${esc(g.status)}</td></tr>`).join('')}</table>`:empty('신청 페이지에서 날짜별 남은 자리를 확인하세요.');
+/* 게스트 방문 예정: 날짜별로 묶어 인원·게스트 이름·소속클럽 표시 (아래에서 신청 시트를 읽어 다시 그림) */
+function renderGuests(){const el=document.getElementById('guestList');const lim=DATA.guestLimit||2;
+ const by={};DATA.guests.forEach(g=>{(by[g.d]=by[g.d]||[]).push(g);});const ds=Object.keys(by).sort();
+ const md=d=>{const x=new Date(d+'T12:00:00');return (x.getMonth()+1)+'/'+x.getDate()+' ('+'일월화수목금토'[x.getDay()]+')';};
+ el.innerHTML=(ds.length?`<table><tr><th>날짜</th><th>인원</th><th>게스트 (소속클럽)</th></tr>${ds.map(d=>`<tr><td>${esc(md(d))}</td><td>${by[d].length}/${lim}명</td><td>${by[d].map(g=>esc(g.guest)+(g.club?' <small style="color:var(--mut)">('+esc(g.club)+')</small>':'')).join('<br>')}</td></tr>`).join('')}</table>`:empty('아직 신청된 게스트가 없어요.'))
+  +(DATA.guestsAt?`<div class="note" style="margin-top:8px">신청 시트 기준 ${esc(DATA.guestsAt)} · 취소된 신청은 빠져요</div>`:'');}
+renderGuests();
 
 const FM=DATA.feeMembers||[];
 const FMONTHS=[...new Set(FM.flatMap(x=>Object.keys(x.months||{})))].sort();
@@ -516,6 +522,11 @@ document.querySelectorAll('.cp').forEach(b=>{b.innerHTML=ICON;
    return {n:r.n,d:r.s+(r.e?' ~ '+r.e.slice(5):'')+' ('+wd(r.s)+(r.e?'·'+wd(r.e):'')+')',due:dd?dd+' ('+wd(dd)+')'+(tm&&tm!=='00:00'?' '+tm:''):'',place:r.place||'',link:r.link||'',rules:r.rules||'',memo:r.memo||''};});
   if(Array.isArray(j.lessons)&&j.lessons.length)DATA.lessons=j.lessons;
   renderCal();renderNext();renderComps();renderLessons();renderRules();
+ }).catch(()=>{});})();
+/* ===== 게스트 신청 시트에서 방문 예정(오늘 이후, 취소 제외)을 새로 읽기: 웹 앱 주소?guests ===== */
+(function(){const u=isUrl(DATA.guestForm)?DATA.guestForm+'?guests':'';if(!u||!window.fetch)return;
+ fetch(u).then(r=>r.json()).then(j=>{if(!j||!j.ok||!Array.isArray(j.rows))return;
+  DATA.guests=j.rows;DATA.guestsAt=j.at||'';if(j.limit)DATA.guestLimit=j.limit;renderGuests();
  }).catch(()=>{});})();
 </script>
 </body>
