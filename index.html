@@ -319,7 +319,7 @@ const DATA = {
   },
   /* 클럽 일정: 구글 시트 '솔올 레슨·클럽 일정' > '클럽 일정' 탭을 열 때마다 새로 읽어 덮어씀(아래 SHEET 부분). 여기 값은 시트를 못 읽을 때 쓰는 예비본. {d:'YYYY-MM-DD', t:'레슨|휴관|대회|행사|기타', n:'이름'} */
   events: [
-    {d:'2026-12-02',t:'레슨',n:'레슨'},{d:'2026-12-03',t:'레슨',n:'레슨'},
+    {d:'2026-12-01',t:'레슨',n:'레슨'},{d:'2026-12-02',t:'레슨',n:'레슨'},{d:'2026-12-03',t:'레슨',n:'레슨'},
     {d:'2026-12-04',t:'행사',n:'총회'},
     {d:'2026-12-07',t:'레슨',n:'레슨'},{d:'2026-12-08',t:'레슨',n:'레슨'},
     {d:'2026-12-09',t:'레슨',n:'레슨'},{d:'2026-12-10',t:'레슨',n:'레슨'},
@@ -339,6 +339,8 @@ const DATA = {
   ],
   /* 레슨 신청 명단: 구글 시트 '솔올 레슨·클럽 일정' > '레슨 인원' 탭에서 새로 읽음(예비본은 2026-12-04 노션에서 옮긴 내용). 레슨 탭에 한해 이름 표시 허락받음(2026-12-02) */
   lessonCap: 18,
+  /* 그 달 레슨 횟수에 더할 다른 달 날짜(예: 12월 레슨이 11/30에 시작). {'YYYY-MM':['YYYY-MM-DD',...]} */
+  lessonExtra: {'2026-12':['2026-11-30']},
   lessons: [
     {m:'2026-12', names:'김철한 장윤주 이찬규 정선희 강초은 김희중(지윤) 나연찬 김라연 김수현 이은표 최원석 한도헌 안홍균'.split(' ')},
     {m:'2026-11', names:'김소은 강초은 이은표 김라연 심현정 정연수 두경원 홍서희 권유빈 박찬미 정선희 설지석 최선호 신지용 이새연 강인백 최원석 김소현'.split(' ')},
@@ -397,12 +399,12 @@ document.getElementById('next').onclick=e=>{e.preventDefault();cur.setMonth(cur.
 renderCal();
 
 /* 홈 '레슨 신청' 카드: 이번 달 레슨일(일정 시트의 '레슨' 날짜, 없으면 기본 월·수 중 휴관 제외) 기준으로 진행 횟수 표시. 레슨은 밤 10시에 끝난 것으로 봄 */
-function lessonDates(mk){const ev=DATA.events.filter(e=>e.t==='레슨'&&e.d.startsWith(mk)).map(e=>e.d);
- if(ev.length)return [...new Set(ev)].sort();
+function lessonDates(mk){const ex=(DATA.lessonExtra||{})[mk]||[];const ev=DATA.events.filter(e=>e.t==='레슨'&&e.d.startsWith(mk)).map(e=>e.d);
+ if(ev.length)return [...new Set([...ex,...ev])].sort();
  const y=+mk.slice(0,4),m=+mk.slice(5)-1,out=[];
  for(let d=1;d<=new Date(y,m+1,0).getDate();d++){const dt=new Date(y,m,d),k=ymd(dt);
   if(LESSON_DAYS.includes(dt.getDay())&&!DATA.events.some(e=>e.d===k&&e.t==='휴관'))out.push(k);}
- return out;}
+ return [...new Set([...ex,...out])].sort();}
 function renderLessonProg(){const el=document.getElementById('lessonProg');if(!el)return;
  const n=new Date(),today=ymd(n),L=lessonDates(today.slice(0,7));
  const done=L.filter(d=>d<today||(d===today&&n.getHours()>=22)).length;
