@@ -77,11 +77,10 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:20px}
 <section id="home">
  <div class="grid">
   <div class="card kpi"><h3>정회원</h3><b>84명</b><small>직장인 50 · 대학(원)생 34</small></div>
-  <div class="card kpi" id="homeLesson"><h3>12월 레슨 신청</h3><b>13 / 18명</b><small>선착순 18명</small></div>
+  <div class="card kpi" id="homeLesson"><h3>12월 레슨 신청</h3><b>13 / 18명</b><small id="lessonProg"></small></div>
   <div class="card kpi"><h3>다음 일정</h3><b id="nextEv" style="font-size:20px">-</b><small id="nextEvD"></small></div>
  </div>
 
- <div class="note">이름·연락처·생년월일 같은 개인정보는 표시하지 않습니다. 숫자는 노션 회원명부(26.11.30. 기준)에서 집계했습니다.</div>
  <div class="card" style="margin-top:14px"><h3>📅 클럽 일정</h3>
   <div style="display:flex;justify-content:space-between;align-items:center">
    <a class="btn alt" href="#" id="prev">◀</a><h3 id="calTitle" style="margin:0"></h3><a class="btn alt" href="#" id="next">▶</a>
@@ -199,16 +198,16 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:20px}
  <div class="card" style="margin-top:14px"><h3>회원별 납부 현황</h3><div id="feeMemberList"></div></div>
 </section>
 <section id="bylaw">
- <div class="card"><h3>👥 2026년 임원 구성</h3>
+ <div class="card"><h3>👥 2027년 임원 구성</h3>
   <div class="ofgrid">
-   <div class="ofc"><small>회장</small><b>남계수</b></div>
-   <div class="ofc"><small>부회장</small><b>신성균</b></div>
+   <div class="ofc"><small>회장</small><b>정선희</b></div>
+   <div class="ofc"><small>부회장</small><b>김희중</b></div>
    <div class="ofc"><small>총무이사</small><b>김철</b></div>
-   <div class="ofc"><small>재무이사</small><b>김철한</b></div>
-   <div class="ofc"><small>경기이사</small><b>주재영</b></div>
-   <div class="ofc"><small>여성이사</small><b>정선희</b></div>
-   <div class="ofc"><small>홍보이사</small><b>정연수, 이창현</b></div>
-   <div class="ofc"><small>관리이사</small><b>이수민, 강인백, 박예지</b></div>
+   <div class="ofc"><small>재무이사</small><b>&nbsp;</b></div>
+   <div class="ofc"><small>경기이사</small><b>&nbsp;</b></div>
+   <div class="ofc"><small>여성이사</small><b>&nbsp;</b></div>
+   <div class="ofc"><small>홍보이사</small><b>&nbsp;</b></div>
+   <div class="ofc"><small>관리이사</small><b>&nbsp;</b></div>
    <div class="ofc"><small>감사</small><b>이웅교, 안유양</b></div>
   </div>
   <div class="flegend">회장·부회장·감사는 정기총회에서 선출, 그 밖의 임원은 회장이 지명 (회칙 제7조) · 임기 1년, 1회 연임 가능 (제8조)</div></div>
@@ -397,6 +396,19 @@ document.getElementById('prev').onclick=e=>{e.preventDefault();cur.setMonth(cur.
 document.getElementById('next').onclick=e=>{e.preventDefault();cur.setMonth(cur.getMonth()+1);renderCal()};
 renderCal();
 
+/* 홈 '레슨 신청' 카드: 이번 달 레슨일(일정 시트의 '레슨' 날짜, 없으면 기본 월·수 중 휴관 제외) 기준으로 진행 횟수 표시. 레슨은 밤 10시에 끝난 것으로 봄 */
+function lessonDates(mk){const ev=DATA.events.filter(e=>e.t==='레슨'&&e.d.startsWith(mk)).map(e=>e.d);
+ if(ev.length)return [...new Set(ev)].sort();
+ const y=+mk.slice(0,4),m=+mk.slice(5)-1,out=[];
+ for(let d=1;d<=new Date(y,m+1,0).getDate();d++){const dt=new Date(y,m,d),k=ymd(dt);
+  if(LESSON_DAYS.includes(dt.getDay())&&!DATA.events.some(e=>e.d===k&&e.t==='휴관'))out.push(k);}
+ return out;}
+function renderLessonProg(){const el=document.getElementById('lessonProg');if(!el)return;
+ const n=new Date(),today=ymd(n),L=lessonDates(today.slice(0,7));
+ const done=L.filter(d=>d<today||(d===today&&n.getHours()>=22)).length;
+ el.innerHTML=!L.length?'':done>=L.length?`<b style="color:var(--red)">레슨 종료</b> · 총 ${L.length}회`:`레슨 ${done} / ${L.length}회 진행`;}
+renderLessonProg();
+
 function renderNext(){const up=DATA.events.filter(e=>e.d>=ymd(new Date())&&e.t!=='레슨').sort((a,b)=>a.d<b.d?-1:1)[0];
 if(up){document.getElementById('nextEv').textContent=up.n;document.getElementById('nextEvD').textContent=up.d+' · '+up.t;}
 else document.getElementById('nextEv').textContent='등록된 일정 없음';}
@@ -459,7 +471,8 @@ function renderLessons(){{const LS=(DATA.lessons||[]).slice().sort((a,b)=>a.m<b.
   const grid=ms.map(m=>{const on=got.includes(m);return `<div style="text-align:center;padding:8px 0;border-radius:9px;font-size:13px;${on?'background:var(--g);color:#fff;font-weight:700':'background:#f1f4ef;color:var(--mut)'}">${+m.slice(5)}월<br>${on?'✓':'–'}</div>`}).join('');
   cmb.innerHTML=`<h2>🎓 ${esc(n)}</h2><div class="kpi" style="margin-bottom:12px"><small>${y}년 레슨</small><b>${got.length}회</b><small>${ms.length}개월 중 · 월 단위 신청 기준</small></div><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px">${grid}</div>`;
   cm.hidden=false;};
- const hk=document.getElementById('homeLesson');const hx=LS.find(y=>y.m===cur);if(hk&&hx){hk.querySelector('h3').textContent=`${+cur.slice(5)}월 레슨 신청`;hk.querySelector('b').textContent=`${hx.names.length} / ${DATA.lessonCap}명`;}}}
+ const hk=document.getElementById('homeLesson');const hx=LS.find(y=>y.m===cur);if(hk&&hx){hk.querySelector('h3').textContent=`${+cur.slice(5)}월 레슨 신청`;hk.querySelector('b').textContent=`${hx.names.length} / ${DATA.lessonCap}명`;}
+ renderLessonProg();}}
 renderLessons();
 document.getElementById('feeMemberList').innerHTML=FM.length?(()=>{
  const OM=m=>FMONTHS.indexOf(m)<FMONTHS.length-3?' om':'';
