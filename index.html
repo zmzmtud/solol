@@ -85,6 +85,12 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:20px}
 </header>
 <main>
 <section id="home">
+ <div class="card" id="adminBox" hidden style="margin-bottom:14px;border:2px solid var(--g)"><h3>🔑 관리자 메뉴</h3>
+  <div style="display:grid;gap:8px">
+   <a class="btn" id="admGuest" target="_blank" rel="noopener" style="margin:0;text-align:center">🙋 게스트 신청 관리</a>
+   <a class="btn" id="admShuttle" target="_blank" rel="noopener" style="margin:0;text-align:center">🏸 셔틀콕 주문 관리</a>
+   <a class="btn" id="admComp" target="_blank" rel="noopener" style="margin:0;text-align:center">🏆 대회 신청 관리</a></div>
+  <div class="flegend">각 화면에서 관리자 PIN을 넣어요. 이 메뉴는 주소 끝에 ?admin 을 붙였을 때만 보여요.</div></div>
  <div class="grid">
   <div class="card kpi"><h3>정회원</h3><b>84명</b><small>직장인 50 · 대학(원)생 34</small></div>
   <div class="card kpi" id="homeLesson"><h3>12월 레슨 신청</h3><b>13 / 18명</b><small id="lessonProg"></small></div>
@@ -470,6 +476,9 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function bars(el,rows){const max=Math.max(...rows.map(r=>r[1]));
  document.getElementById(el).innerHTML=rows.map(([l,n])=>`<div class="bar"><span class="l">${esc(l)}</span><i style="width:${Math.round(n/max*150)}px"></i><span class="n">${n}명</span></div>`).join('');}
 document.getElementById('stamp').textContent=DATA.stamp;
+/* 관리자 메뉴: 대시보드 주소?admin 으로 열 때만 보임(회원 화면에는 안 보임). 각 웹 앱 ?admin 으로 연결, PIN은 각 화면에서 입력 */
+if(/[?&]admin\b/.test(location.search)){const ab=document.getElementById('adminBox'),A=(id,u)=>{const a=document.getElementById(id);if(/^https:\/\//.test(u||''))a.href=u+'?admin';else a.style.display='none';};
+ A('admGuest',DATA.guestForm);A('admShuttle',(DATA.shuttle||{}).url);A('admComp',DATA.compSignup);ab.hidden=false;document.title='관리자 · '+document.title;}
 
 function tick(){const n=new Date();document.getElementById('clk').textContent=n.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
  document.getElementById('dt').textContent=n.toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'});}
