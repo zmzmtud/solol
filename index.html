@@ -5,6 +5,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>솔올배드민턴클럽 관리(테스트)</title>
+<meta name="theme-color" content="#0f5132">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="솔올클럽" id="appTitle">
+<link rel="manifest" href="manifest.webmanifest" id="appManifest">
+<link rel="apple-touch-icon" href="app/apple-touch-icon.png" id="appIcon">
+<link rel="icon" href="app/icon-192.png" id="appFav">
+<script>/* 주소?admin 이면 관리자용 이름·아이콘으로 설치되게 바꿈 */
+if(/[?&]admin\b/.test(location.search)){document.title='솔올클럽 관리자용';
+ document.getElementById('appTitle').content='솔올 관리자';document.getElementById('appManifest').href='manifest-admin.webmanifest';
+ document.getElementById('appIcon').href='app/admin-apple-touch-icon.png';document.getElementById('appFav').href='app/admin-icon-192.png';
+ document.querySelector('meta[name=theme-color]').content='#1d2b22';}</script>
 <style>
 :root{--g:#0f5132;--g2:#198754;--lime:#d4f36b;--bg:#f4f7f2;--card:#fff;--ink:#1d2b22;--mut:#66756b;--line:#dfe7dc;--red:#c0392b;--org:#e67e22;--blue:#2f6fd0}
 *{box-sizing:border-box}body{margin:0;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink)}
@@ -105,6 +118,9 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:20px}
   <div class="cal" id="cal"></div>
   <div class="note">대학교 체육관 특성상 대관으로 휴관이 자주 생깁니다. 휴관일은 밴드 공지도 함께 확인해 주세요.<br>레슨일은 기본 월·수이고, 매달 사정에 따라 바뀔 수 있어요.</div>
  </div>
+ <div class="card" id="installBox" style="margin-top:14px"><h3>📲 휴대폰에 앱처럼 설치하기</h3>
+  <div id="installMsg" style="font-size:14px;line-height:1.7">홈 화면에 아이콘을 만들어 두면 앱처럼 바로 열 수 있어요.</div>
+  <a class="btn" href="#" id="installBtn" style="margin-top:8px">📲 홈 화면에 추가</a></div>
 </section>
 
 
@@ -476,9 +492,22 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function bars(el,rows){const max=Math.max(...rows.map(r=>r[1]));
  document.getElementById(el).innerHTML=rows.map(([l,n])=>`<div class="bar"><span class="l">${esc(l)}</span><i style="width:${Math.round(n/max*150)}px"></i><span class="n">${n}명</span></div>`).join('');}
 document.getElementById('stamp').textContent=DATA.stamp;
+/* 앱 설치: 안드로이드 크롬은 설치 창, 아이폰은 공유→홈 화면에 추가 안내, 카카오톡 안에서는 기본 브라우저로 열기 */
+(function(){const box=document.getElementById('installBox'),msg=document.getElementById('installMsg'),btn=document.getElementById('installBtn'),ua=navigator.userAgent;
+ const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(standalone||!window.isSecureContext||location.protocol==='file:'){box.style.display='none';return;}
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+ const ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ let ev=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;});
+ addEventListener('appinstalled',()=>{box.style.display='none';});
+ if(/KAKAOTALK/i.test(ua)){msg.innerHTML='카카오톡 안에서는 설치가 안 돼요. 아래 버튼으로 <b>기본 브라우저</b>에서 연 다음 다시 설치해 주세요.';btn.textContent='🌐 기본 브라우저로 열기';btn.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);return;}
+ if(/NAVER|Line|Instagram|FBAN|FBAV|BAND/i.test(ua)){msg.innerHTML='이 앱 안의 화면에서는 설치가 안 돼요. 메뉴(⋮ 또는 공유)에서 <b>다른 브라우저로 열기</b>를 누른 다음 설치해 주세요.';btn.style.display='none';return;}
+ btn.onclick=async e=>{e.preventDefault();
+  if(ev){ev.prompt();await ev.userChoice;ev=null;return;}
+  msg.innerHTML=ios?'사파리 아래쪽 <b>공유 버튼(□↑)</b> → <b>홈 화면에 추가</b> → <b>추가</b>를 눌러 주세요.'
+   :'브라우저 오른쪽 위 <b>⋮ 메뉴</b> → <b>홈 화면에 추가</b>(또는 <b>앱 설치</b>)를 눌러 주세요.';};})();
 /* 관리자 메뉴: 대시보드 주소?admin 으로 열 때만 보임(회원 화면에는 안 보임). 각 웹 앱 ?admin 으로 연결, PIN은 각 화면에서 입력 */
 if(/[?&]admin\b/.test(location.search)){const ab=document.getElementById('adminBox'),A=(id,u)=>{const a=document.getElementById(id);if(/^https:\/\//.test(u||''))a.href=u+'?admin';else a.style.display='none';};
- A('admGuest',DATA.guestForm);A('admShuttle',(DATA.shuttle||{}).url);A('admComp',DATA.compSignup);ab.hidden=false;document.title='관리자 · '+document.title;}
+ A('admGuest',DATA.guestForm);A('admShuttle',(DATA.shuttle||{}).url);A('admComp',DATA.compSignup);ab.hidden=false;const hs=document.querySelector('h1 span');if(hs)hs.textContent='관리자용';}
 
 function tick(){const n=new Date();document.getElementById('clk').textContent=n.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
  document.getElementById('dt').textContent=n.toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'});}
