@@ -22,7 +22,8 @@ section{display:none}section.on{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
 .card h3{margin:0 0 10px;font-size:15px;color:var(--g)}
 .kpi b{font-size:34px;display:block;color:var(--g);font-variant-numeric:tabular-nums}.kpi small{color:var(--mut)}
-.bar{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:14px}.bar i{display:block;height:14px;background:var(--g2);border-radius:7px}.bar .l{width:70px;color:var(--mut)}.bar .n{font-variant-numeric:tabular-nums}
+.bar{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:14px}.bar i{display:block;height:14px;background:var(--g2);border-radius:7px}.bar .l{width:70px;color:var(--mut);white-space:nowrap}.bar .n{font-variant-numeric:tabular-nums;white-space:nowrap}.bar i{max-width:45%}
+td[style*="text-align:right"]{white-space:nowrap}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
 .cal .h{font-size:12px;text-align:center;color:var(--mut);font-weight:700}
 .cal .d{min-height:74px;background:#fff;border:1px solid var(--line);border-radius:9px;padding:5px;font-size:12px}
@@ -61,7 +62,16 @@ button.chip{border:0;font-family:inherit;cursor:pointer;color:var(--ink)}button.
 .mg{margin:12px 0 4px}.mh{font-size:14px;font-weight:700;color:var(--g);margin-bottom:6px;border-left:4px solid var(--g2);padding-left:8px}.mh small{font-weight:400;color:var(--mut);margin-left:8px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chip{background:#eef4ec;border-radius:20px;padding:6px 12px;font-size:13px}
 footer{text-align:center;color:var(--mut);font-size:12px;padding:20px}
-@media(max-width:640px){h1{font-size:21px}.cal .d{min-height:54px;font-size:10px}.tag{font-size:9px;padding:1px 3px}}
+@media(max-width:640px){h1{font-size:21px}.cal .d{min-height:54px;font-size:10px}.tag{font-size:9px;padding:1px 3px}
+ /* 스마트폰: 머리글을 줄이고 탭 7개를 4칸 격자로 모두 보이게 */
+ header{padding:14px 12px 10px}h1{font-size:19px}.sub{font-size:12px}
+ .top{gap:6px}.clock{text-align:left;display:flex;align-items:baseline;gap:8px}.clock b{font-size:18px;display:inline}.clock small{font-size:12px}
+ nav{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:10px;overflow:visible}
+ nav button{padding:9px 2px;font-size:13px;border-radius:9px;background:rgba(255,255,255,.12);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ main{padding:12px}.card{padding:14px}.grid{gap:10px}
+ .kpi b{font-size:26px}
+ .ctab th:nth-child(4),.ctab td:nth-child(4){display:none}.ctab td,.ctab th{font-size:13px;padding:8px 5px}
+ .btn{padding:10px 14px}}
 </style>
 </head>
 <body>
@@ -448,7 +458,7 @@ const DATA = {
 };
 const LESSON_DAYS=[1,3]; /* 월,수 */
 
-const TABS=[["home","🏠 홈"],["fee","💰 회비"],["shuttle","🏸 셔틀콕 구입"],["lesson","🎓 레슨"],["comp","🏆 대회"],["guest","🙋 게스트"],["bylaw","📜 회칙·임원"]];
+const TABS=[["home","🏠 홈"],["fee","💰 회비"],["shuttle","🏸 셔틀콕"],["lesson","🎓 레슨"],["comp","🏆 대회"],["guest","🙋 게스트"],["bylaw","📜 회칙·임원"]];
 const nav=document.getElementById('nav');
 function show(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));
  nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.id===id));}
@@ -494,7 +504,7 @@ function lessonDates(mk){const ex=(DATA.lessonExtra||{})[mk]||[];const ev=DATA.e
 function renderLessonProg(){const el=document.getElementById('lessonProg');if(!el)return;
  const n=new Date(),today=ymd(n),L=lessonDates(today.slice(0,7));
  const done=L.filter(d=>d<today||(d===today&&n.getHours()>=22)).length;
- el.innerHTML=!L.length?'':done>=L.length?`<b style="color:var(--red)">레슨 종료</b> · 총 ${L.length}회`:`레슨 ${done} / ${L.length}회 진행`;}
+ el.innerHTML=!L.length?'':done>=L.length?`<span style="color:var(--red);font-weight:700">레슨 종료</span> · 총 ${L.length}회`:`레슨 ${done} / ${L.length}회 진행`;}
 renderLessonProg();
 
 function renderNext(){const up=DATA.events.filter(e=>e.d>=ymd(new Date())&&e.t!=='레슨').sort((a,b)=>a.d<b.d?-1:1)[0];
@@ -522,7 +532,7 @@ function monthGroups(){const g={};COMP_NAMES.forEach(n=>{(g[monthKey(n)]=g[month
  const keys=Object.keys(g).filter(k=>k).sort();if(g[''])keys.push('');
  return keys.map(k=>`<div class="mg"><div class="mh">${k?`${k.slice(0,4)}년 ${+k.slice(5)}월`:'일정 미정'}<small>${g[k].length}개</small></div><div class="chips">${g[k].map(n=>`<button type="button" class="chip ${DATA.comps.some(c=>c.n===n)?'on':''}" data-comp="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`).join('');}
 function renderComps(){const cl=document.getElementById('compList');
-cl.innerHTML=(DATA.comps.length?`<table><tr><th>대회 <small style="font-weight:400">(이름을 누르세요)</small></th><th>날짜</th><th>신청마감</th><th>장소</th><th></th></tr>${DATA.comps.map(c=>`<tr><td><button type="button" class="cname" data-comp="${esc(c.n)}">${esc(c.n)}</button></td><td>${esc(c.d||'-')}</td><td>${esc(c.due||'-')}</td><td>${esc(c.place||'-')}</td><td>${isUrl(c.link)?`<a class="btn" href="${esc(c.link)}" target="_blank" rel="noopener">신청</a>`:''}</td></tr>`).join('')}</table>`
+cl.innerHTML=(DATA.comps.length?`<table class="ctab"><tr><th>대회 <small style="font-weight:400">(이름을 누르세요)</small></th><th>날짜</th><th>신청마감</th><th>장소</th><th></th></tr>${DATA.comps.map(c=>`<tr><td><button type="button" class="cname" data-comp="${esc(c.n)}">${esc(c.n)}</button></td><td>${esc(c.d||'-')}</td><td>${esc(c.due||'-')}</td><td>${esc(c.place||'-')}</td><td>${isUrl(c.link)?`<a class="btn" href="${esc(c.link)}" target="_blank" rel="noopener">신청</a>`:''}</td></tr>`).join('')}</table>`
  :empty('예정된 대회가 아직 없어요. 일정이 정해지면 여기에 표시됩니다.'))+
  `<p style="font-size:13px;color:var(--mut);margin:14px 0 4px">대회별 신청서·요강 (월별 · 이름을 누르세요)</p>${monthGroups()}`;
 cl.querySelectorAll('[data-comp]').forEach(b=>b.onclick=()=>openComp(b.dataset.comp));}
@@ -576,7 +586,7 @@ document.getElementById('feeMemberList').innerHTML=FM.length?(()=>{
 {const fs=document.getElementById('feeSearch'),fa=document.getElementById('feeAll'),fw=document.getElementById('feeWrap');
  if(fa)fa.onclick=()=>{const on=fw.classList.toggle('all');fa.textContent=on?'최근 3개월만 보기':`전체 보기(${+FMONTHS[0].slice(5)}~${+FMONTHS[FMONTHS.length-1].slice(5)}월)`;};}
 document.getElementById('feeList').innerHTML=DATA.fees.length?DATA.fees.map(f=>{const r=Math.round(f.paid/f.target*100);
- return `<div class="bar"><span class="l">${esc(f.m)}</span><i style="width:${r*2}px"></i><span class="n">${r}% (${f.paid}/${f.target}명${f.yearly?`, 연납 ${f.yearly}`:''})</span></div>`}).join('')
+ return `<div class="bar"><span class="l">${esc(f.m.slice(2,4)+'년 '+(+f.m.slice(5))+'월')}</span><i style="width:${r*2}px"></i><span class="n">${r}% (${f.paid}/${f.target}명${f.yearly?`, 연납 ${f.yearly}`:''})</span></div>`}).join('')
  :empty('월별 납부율이 등록되면 여기에 표시됩니다. ');
 
 
