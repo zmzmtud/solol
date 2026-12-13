@@ -105,7 +105,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:20px}
    <a class="btn" id="admComp" target="_blank" rel="noopener" style="margin:0;text-align:center">🏆 대회 신청 관리</a></div>
   <div class="flegend">각 화면에서 관리자 PIN을 넣어요. 이 메뉴는 주소 끝에 ?admin 을 붙였을 때만 보여요.</div></div>
  <div class="grid">
-  <div class="card kpi"><h3>정회원</h3><b>84명</b><small>직장인 50 · 대학(원)생 34</small></div>
+  <div class="card kpi"><h3>정회원</h3><b id="memFull">84명</b><small id="memType">직장인 50 · 대학(원)생 34</small></div>
   <div class="card kpi" id="homeLesson"><h3>12월 레슨 신청</h3><b>13 / 18명</b><small id="lessonProg"></small></div>
   <div class="card kpi"><h3>다음 일정</h3><b id="nextEv" style="font-size:20px">-</b><small id="nextEvD"></small></div>
  </div>
@@ -339,15 +339,18 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:20px}
 </main>
 <div class="modal" id="cm" hidden><div class="mbox" role="dialog" aria-modal="true"><button type="button" class="mx" id="cmx" aria-label="닫기">✕</button><div id="cmb"></div></div></div>
 
-<footer>노션 자료 기준 <span id="stamp"></span> · 개인정보는 표시하지 않습니다</footer>
+<footer>회원명부 엑셀 기준 <span id="stamp"></span> · 개인정보는 표시하지 않습니다</footer>
 
 <script>
 /* ===== 노션에서 가져온 데이터 (Claude가 '대시보드 업데이트' 요청 시 갱신) ===== */
 const DATA = {
-  stamp: "2026-12-02",
+  stamp: "2026-12-13",
+  /* 회원 수: PC "2. 회원명부\솔올클럽 회원명부.xlsx" 기준 인원만(이름·연락처 등 개인정보는 넣지 않음). 엑셀이 바뀌면 '회원명부 반영' 요청 시 숫자만 갱신 */
   members: {
+    updated: "2026-12-13",
+    full: 84,
     type: [["직장인",50],["대학(원)생",34]],
-    age: [["20대",52],["30대",13],["40대",7],["45+",3],["50대",4],["55+",3],["60대",2]]
+    other: [["준회원",1],["대기",3],["코치",1]]
   },
   /* 클럽 일정: 구글 시트 '솔올 레슨·클럽 일정' > '클럽 일정' 탭을 열 때마다 새로 읽어 덮어씀(아래 SHEET 부분). 여기 값은 시트를 못 읽을 때 쓰는 예비본. {d:'YYYY-MM-DD', t:'레슨|휴관|대회|행사|기타', n:'이름'} */
   events: [
@@ -588,6 +591,7 @@ function renderGuests(){const el=document.getElementById('guestList');const lim=
   +(DATA.guestsAt?`<div class="note" style="margin-top:8px">신청 시트 기준 ${esc(DATA.guestsAt)} · 취소된 신청은 빠져요</div>`:'');}
 renderGuests();
 
+(()=>{const M=DATA.members||{};if(M.full!=null){document.getElementById('memFull').textContent=M.full+'명';document.getElementById('memType').textContent=(M.type||[]).map(x=>x[0]+' '+x[1]).join(' · ');}})();
 const FM=DATA.feeMembers||[];
 /* 표 칸: 납부일·금액은 숨기고 ✓만. 연납·면제·입회 같은 글자는 그대로('.'은 부상면제) */
 function feeCell(v,full){const st=fstat(v);if(st==='na')return '–';if(st==='no')return '미납';
