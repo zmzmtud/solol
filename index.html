@@ -3,12 +3,12 @@
 <head>
 <meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>솔올배드민턴클럽 관리(테스트)</title>
 <meta name="theme-color" content="#0f5132">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="솔올클럽" id="appTitle">
 <link rel="manifest" href="manifest.webmanifest" id="appManifest">
 <link rel="apple-touch-icon" href="app/apple-touch-icon.png?v=2" id="appIcon">
@@ -94,6 +94,37 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:20px}
  .kpi b{font-size:26px}
  .ctab th:nth-child(4),.ctab td:nth-child(4){display:none}.ctab td,.ctab th{font-size:13px;padding:8px 5px}
  .btn{padding:10px 14px}}
+/* 앱처럼: 휴대폰(640px 이하)에서는 위 탭을 숨기고 엄지로 누르는 하단 고정 탭바 + 더보기 시트. 노치·홈 바 여백(safe-area) 대응 */
+#tabbar,#sheet{display:none}
+@media(max-width:640px){
+ html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+ body{overscroll-behavior-y:none}
+ header{padding-top:calc(14px + env(safe-area-inset-top));padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px + env(safe-area-inset-right))}
+ header nav{display:none}
+ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px + env(safe-area-inset-right));padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+ footer{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+ #tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(255,255,255,.97);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(15,81,50,.08);padding:6px calc(4px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(4px + env(safe-area-inset-left));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+ #tabbar button{border:0;background:none;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;padding:4px 0;color:var(--mut);font-size:11.5px;font-weight:600;cursor:pointer;-webkit-user-select:none;user-select:none;border-radius:12px;touch-action:manipulation}
+ #tabbar button i{font-style:normal;font-size:22px;line-height:1;width:52px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:15px;transition:background .15s}
+ #tabbar button[aria-selected=true]{color:var(--g)}#tabbar button[aria-selected=true] i{background:#dff0d8}
+ #tabbar button:active i{transform:scale(.92)}
+ #sheet{display:block;position:fixed;inset:0;z-index:45;visibility:hidden}
+ #sheet.open{visibility:visible}
+ #sheet .bd{position:absolute;inset:0;background:rgba(0,0,0,.4);opacity:0;transition:opacity .2s}
+ #sheet.open .bd{opacity:1}
+ #sheet .pn{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:20px 20px 0 0;padding:10px calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));transform:translateY(100%);transition:transform .22s ease-out;max-height:80vh;overflow:auto}
+ #sheet.open .pn{transform:none}
+ #sheet .grab{width:40px;height:5px;border-radius:3px;background:#d5ddd2;margin:0 auto 12px}
+ #sheet h4{margin:4px 2px 10px;font-size:14px;color:var(--mut)}
+ #sheet .sg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+ #sheet .sg button,#sheet .sg a{display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 14px;border:1.5px solid var(--line);border-radius:14px;background:#f8faf7;font:inherit;font-size:15px;font-weight:700;color:var(--ink);text-decoration:none;cursor:pointer;text-align:left}
+ #sheet .sg i{font-style:normal;font-size:22px}
+ #sheet .sg button.on{border-color:var(--g);background:#eaf6ee;color:var(--g)}
+ #sheet .sg.adm{grid-template-columns:repeat(3,1fr);gap:8px}
+ #sheet .sg.adm a{flex-direction:column;justify-content:center;gap:4px;padding:10px 4px;text-align:center;font-size:13.5px;background:#1d2b22;border-color:#1d2b22;color:#fff;min-height:72px}
+ #sheet .close{display:block;width:100%;min-height:50px;border:0;border-radius:14px;background:#eef2ec;font:inherit;font-size:15px;font-weight:700;color:var(--mut);cursor:pointer}
+}
+@media(max-width:640px) and (display-mode:standalone){header{padding-top:calc(10px + env(safe-area-inset-top))}}
 </style>
 </head>
 <body>
@@ -377,6 +408,11 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:20px}
 </main>
 <div class="modal" id="cm" hidden><div class="mbox" role="dialog" aria-modal="true"><button type="button" class="mx" id="cmx" aria-label="닫기">✕</button><div id="cmb"></div></div></div>
 
+<div id="tabbar" role="tablist" aria-label="주요 메뉴"></div>
+<div id="sheet" aria-hidden="true"><div class="bd"></div><div class="pn" role="dialog" aria-label="더보기"><div class="grab"></div>
+ <h4>더보기</h4><div class="sg" id="sheetTabs"></div>
+ <div id="sheetAdm" hidden><h4>🔑 관리자</h4><div class="sg adm" id="sheetAdmLinks"></div></div>
+ <button class="close" id="sheetClose">닫기</button></div></div>
 <footer>회원명부 엑셀 기준 <span id="stamp"></span> · 개인정보는 표시하지 않습니다</footer>
 
 <script>
@@ -528,11 +564,30 @@ const LESSON_DAYS=[1,3]; /* 월,수 */
 
 const TABS=[["home","🏠 홈"],["fee","💰 회비"],["shuttle","🏸 셔틀콕"],["lesson","🎓 레슨"],["comp","🏆 대회"],["guest","🙋 게스트"],["join","📝 가입 신청"],["bylaw","📜 회칙·임원"]];
 const nav=document.getElementById('nav');
-function show(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));
- nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.id===id));}
+/* 휴대폰 하단 탭바: 홈·셔틀콕·대회·레슨 4개(2026-12-14 사용자 지정) + 더보기(나머지 탭·관리자 메뉴). 탭 이동은 주소 #탭 으로 기록해 뒤로가기로 이전 탭으로 돌아감 */
+const BAR=[["home","🏠","홈"],["shuttle","🏸","셔틀콕"],["comp","🏆","대회"],["lesson","🎓","레슨"]];
+const MORE=TABS.filter(t=>!BAR.some(b=>b[0]===t[0]));
+const tabbar=document.getElementById('tabbar'),sheet=document.getElementById('sheet');
+function sheetOpen(o){sheet.classList.toggle('open',o);sheet.setAttribute('aria-hidden',!o);}
+let curTab='';
+function show(id,push){if(!document.getElementById(id))id='home';
+ document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));
+ nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.id===id));
+ const inMore=MORE.some(t=>t[0]===id);
+ tabbar.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.id===id||(b.dataset.id==='more'&&inMore)));
+ sheet.querySelectorAll('[data-id]').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
+ sheetOpen(false);
+ if(push!==false&&curTab&&id!==curTab)history.pushState(null,'',location.pathname+location.search+(id==='home'?'':'#/'+id));
+ if(curTab&&id!==curTab)scrollTo(0,0);curTab=id;}
 TABS.forEach(([id,l])=>{const b=document.createElement('button');b.textContent=l;b.dataset.id=id;b.setAttribute('role','tab');b.onclick=()=>show(id);nav.appendChild(b)});
+BAR.concat([["more","☰","더보기"]]).forEach(([id,ic,l])=>{const b=document.createElement('button');b.innerHTML='<i aria-hidden="true">'+ic+'</i>'+l;b.dataset.id=id;b.setAttribute('role','tab');
+ b.onclick=()=>id==='more'?sheetOpen(!sheet.classList.contains('open')):(id===curTab?scrollTo({top:0,behavior:'smooth'}):show(id));tabbar.appendChild(b)});
+MORE.forEach(([id,l])=>{const m=l.match(/^(\S+)\s+(.+)$/)||[0,'',l],b=document.createElement('button');b.innerHTML='<i aria-hidden="true">'+m[1]+'</i>'+m[2];b.dataset.id=id;b.onclick=()=>show(id);document.getElementById('sheetTabs').appendChild(b)});
+sheet.querySelector('.bd').onclick=()=>sheetOpen(false);document.getElementById('sheetClose').onclick=()=>sheetOpen(false);
+addEventListener('keydown',e=>{if(e.key==='Escape')sheetOpen(false)});
+addEventListener('popstate',()=>{if(sheet.classList.contains('open')){sheetOpen(false);}show(location.hash.replace(/^#\/?/,'')||'home',false)});
 document.querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{e.preventDefault();show(a.dataset.go)});
-show('home');
+show(location.hash.replace(/^#\/?/,'')||'home',false);
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function bars(el,rows){const max=Math.max(...rows.map(r=>r[1]));
@@ -553,7 +608,10 @@ document.getElementById('stamp').textContent=DATA.stamp;
    :'브라우저 오른쪽 위 <b>⋮ 메뉴</b> → <b>홈 화면에 추가</b>(또는 <b>앱 설치</b>)를 눌러 주세요.';};})();
 /* 관리자 메뉴: 대시보드 주소?admin 으로 열 때만 보임(회원 화면에는 안 보임). 각 웹 앱 ?admin 으로 연결, PIN은 각 화면에서 입력 */
 if(/[?&]admin\b/.test(location.search)){const ab=document.getElementById('adminBox'),A=(id,u)=>{const a=document.getElementById(id);if(/^https:\/\//.test(u||''))a.href=u+'?admin';else a.style.display='none';};
- A('admGuest',DATA.guestForm);A('admShuttle',(DATA.shuttle||{}).url);A('admComp',DATA.compSignup);ab.hidden=false;const hs=document.querySelector('h1 span');if(hs)hs.textContent='관리자용';}
+ A('admGuest',DATA.guestForm);A('admShuttle',(DATA.shuttle||{}).url);A('admComp',DATA.compSignup);ab.hidden=false;
+ /* 휴대폰 더보기 시트에도 관리자 바로가기 */
+ const sl=document.getElementById('sheetAdmLinks');['admGuest','admShuttle','admComp'].forEach(id=>{const a=document.getElementById(id);if(a.style.display==='none')return;const c=a.cloneNode(true);c.removeAttribute('id');c.removeAttribute('style');c.className='';const m=c.textContent.match(/^(\S+)\s+(.+)$/);if(m)c.innerHTML='<i aria-hidden="true">'+m[1]+'</i>'+m[2].replace(/ (신청|주문) /,' ');sl.appendChild(c);});
+ if(sl.children.length)document.getElementById('sheetAdm').hidden=false;const hs=document.querySelector('h1 span');if(hs)hs.textContent='관리자용';}
 
 function tick(){const n=new Date();document.getElementById('clk').textContent=n.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
  document.getElementById('dt').textContent=n.toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'});}
