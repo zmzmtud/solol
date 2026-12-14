@@ -564,8 +564,8 @@ const LESSON_DAYS=[1,3]; /* 월,수 */
 
 const TABS=[["home","🏠 홈"],["fee","💰 회비"],["shuttle","🏸 셔틀콕"],["lesson","🎓 레슨"],["comp","🏆 대회"],["guest","🙋 게스트"],["join","📝 가입 신청"],["bylaw","📜 회칙·임원"]];
 const nav=document.getElementById('nav');
-/* 휴대폰 하단 탭바: 홈·셔틀콕·게스트·대회 4개(2026-12-14 사용자 지정) + 더보기(나머지 탭·관리자 메뉴). 탭 이동은 주소 #탭 으로 기록해 뒤로가기로 이전 탭으로 돌아감 */
-const BAR=[["home","🏠","홈"],["shuttle","🏸","셔틀콕"],["guest","🙋","게스트"],["comp","🏆","대회"]];
+/* 휴대폰 하단 탭바: 홈·셔틀콕·대회·레슨 4개(2026-12-14 사용자 지정) + 더보기(나머지 탭·관리자 메뉴). 탭 이동은 주소 #탭 으로 기록해 뒤로가기로 이전 탭으로 돌아감 */
+const BAR=[["home","🏠","홈"],["shuttle","🏸","셔틀콕"],["comp","🏆","대회"],["lesson","🎓","레슨"]];
 const MORE=TABS.filter(t=>!BAR.some(b=>b[0]===t[0]));
 const tabbar=document.getElementById('tabbar'),sheet=document.getElementById('sheet');
 function sheetOpen(o){sheet.classList.toggle('open',o);sheet.setAttribute('aria-hidden',!o);}
