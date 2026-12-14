@@ -574,8 +574,8 @@ document.getElementById('cmx').onclick=closeComp;cm.onclick=e=>{if(e.target===cm
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeComp()});
 const monthKey=n=>{const c=compInfo(n),v=(c.d||c.due||'').slice(0,7);return /^\d{4}-\d{2}$/.test(v)?v:'';};
 function monthGroups(){const g={};COMP_NAMES.forEach(n=>{(g[monthKey(n)]=g[monthKey(n)]||[]).push(n)});
- const keys=Object.keys(g).filter(k=>k).sort();if(g[''])keys.push('');
- return keys.map(k=>`<div class="mg"><div class="mh">${k?`${k.slice(0,4)}년 ${+k.slice(5)}월`:'일정 미정'}<small>${g[k].length}개</small></div><div class="chips">${g[k].map(n=>`<button type="button" class="chip ${DATA.comps.some(c=>c.n===n)?'on':''}" data-comp="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`).join('');}
+ const keys=Object.keys(g).filter(k=>k).sort(); /* 일정 미정 대회는 표시하지 않음(2026-12-14 사용자 요청) */
+ return keys.map(k=>`<div class="mg"><div class="mh">${k.slice(0,4)}년 ${+k.slice(5)}월<small>${g[k].length}개</small></div><div class="chips">${g[k].map(n=>`<button type="button" class="chip ${DATA.comps.some(c=>c.n===n)?'on':''}" data-comp="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`).join('');}
 function renderComps(){const cl=document.getElementById('compList');
 cl.innerHTML=(DATA.comps.length?`<table class="ctab"><tr><th>대회 <small style="font-weight:400">(이름을 누르세요)</small></th><th>날짜</th><th>신청마감</th><th>장소</th><th></th></tr>${DATA.comps.map(c=>`<tr><td><button type="button" class="cname" data-comp="${esc(c.n)}">${esc(c.n)}</button></td><td>${esc(c.d||'-')}</td><td>${esc(c.due||'-')}</td><td>${esc(c.place||'-')}</td><td>${isUrl(c.link)?`<a class="btn" href="${esc(c.link)}" target="_blank" rel="noopener">신청</a>`:''}</td></tr>`).join('')}</table>`
  :empty('예정된 대회가 아직 없어요. 일정이 정해지면 여기에 표시됩니다.'))+
