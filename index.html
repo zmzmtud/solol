@@ -43,6 +43,10 @@ td[style*="text-align:right"]{white-space:nowrap}
 .cal .d.x{background:transparent;border:0}.cal .d.today{outline:2px solid var(--g2)}
 .cal .d b{font-size:13px}.cal .sun b{color:var(--red)}.cal .sat b{color:var(--blue)}
 .tag{display:inline-block;font-size:11px;padding:2px 6px;border-radius:6px;margin-top:3px;color:#fff}
+.cal{grid-template-columns:repeat(7,minmax(0,1fr))}.cal .d{min-width:0;overflow:hidden;cursor:pointer}.cal .d b{display:block}
+.cal .d .tag{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}
+.cal .d .more{font-size:10px;color:var(--mut);font-weight:600;margin-left:3px}.cal .d.sel{background:#eef7ea;border-color:var(--g)}
+#calDay{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#f7faf5;font-size:14px}#calDay .cdi{margin-top:6px}#calDay .tag{margin:0 4px 0 0}
 .t-레슨{background:var(--blue)}.t-휴관{background:var(--red)}.t-대회{background:var(--org)}.t-행사{background:var(--g2)}.t-기타{background:#888}.t-운동{background:#e8efe6;color:var(--g)}
 .legend{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;margin:10px 0}
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mut);font-weight:600;font-size:13px}
@@ -170,6 +174,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:20px}
   </div>
   <div class="legend"><span class="tag t-레슨">레슨</span><span class="tag t-휴관">휴관</span><span class="tag t-대회">대회</span><span class="tag t-행사">행사</span><span class="tag t-운동">운동</span></div>
   <div class="cal" id="cal"></div>
+  <div id="calDay" hidden></div>
   <div class="note">대학교 체육관 특성상 대관으로 휴관이 자주 생깁니다. 휴관일은 밴드 공지도 함께 확인해 주세요.<br>레슨일은 기본 월·수이고, 매달 사정에 따라 바뀔 수 있어요.</div>
  </div>
  <div class="card" id="installBox" style="margin-top:14px"><h3>📲 휴대폰에 앱처럼 설치하기</h3>
@@ -632,7 +637,7 @@ function tick(){const n=new Date();document.getElementById('clk').textContent=n.
 tick();setInterval(tick,10000);
 
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-let cur=new Date();cur.setDate(1);
+let cur=new Date();cur.setDate(1);const CAL_DAY={};let calSel='';
 function renderCal(){const now0=new Date();if(cur.getFullYear()*12+cur.getMonth()>now0.getFullYear()*12+now0.getMonth()){cur=new Date(now0.getFullYear(),now0.getMonth(),1);}
  const y=cur.getFullYear(),m=cur.getMonth();
  /* 이번 달 이후 일정은 보지 않도록 ▶ 버튼 비활성화(2026-12-14 사용자 요청) */
@@ -645,10 +650,20 @@ function renderCal(){const now0=new Date();if(cur.getFullYear()*12+cur.getMonth(
  for(let i=0;i<first;i++)h+='<div class="d x"></div>';
  for(let d=1;d<=days;d++){const dt=new Date(y,m,d),k=ymd(dt),w=dt.getDay();
   const evs=DATA.events.filter(e=>e.d===k);const closed=evs.some(e=>e.t==='휴관');
-  let tags=evs.map(e=>`<span class="tag t-${esc(e.t)}">${esc(e.t==='대회'?'대회':(e.n||e.t))}</span>`).join(''); /* 대회는 이름이 길어 달력에는 '대회'만 */
-  if(!closed&&!evs.some(e=>e.t==='레슨')&&w>=1&&w<=5)tags=(!notionLessons&&LESSON_DAYS.includes(w)?'<span class="tag t-레슨">레슨</span>':'<span class="tag t-운동">운동</span>')+tags;
-  h+=`<div class="d ${w===0?'sun':w===6?'sat':''} ${k===today?'today':''}"><b>${d}</b><br>${tags}</div>`;}
- document.getElementById('cal').innerHTML=h;}
+  const items=evs.map(e=>({t:e.t,s:e.t==='대회'?'대회':(e.n||e.t),f:e.n||e.t})); /* 대회는 이름이 길어 달력에는 '대회'만 */
+  if(!closed&&!evs.some(e=>e.t==='레슨')&&w>=1&&w<=5){const t=!notionLessons&&LESSON_DAYS.includes(w)?'레슨':'운동';items.push({t,s:t,f:t});} /* 기본 레슨·운동은 다른 일정 뒤로 */
+  CAL_DAY[k]=items;
+  /* 칸 크기 고정: 일정 1개만 한 줄로(긴 글은 …), 더 있으면 날짜 옆 +N. 날짜를 누르면 달력 아래에 전체 내용 */
+  const tags=items.slice(0,1).map(x=>`<span class="tag t-${esc(x.t)}">${esc(x.s)}</span>`).join('');
+  h+=`<div class="d ${w===0?'sun':w===6?'sat':''} ${k===today?'today':''} ${k===calSel?'sel':''}" data-k="${k}"><b>${d}${items.length>1?`<span class="more">+${items.length-1}</span>`:''}</b>${tags}</div>`;}
+ document.getElementById('cal').innerHTML=h;showCalDay(calSel&&calSel.startsWith(mk)?calSel:(today.startsWith(mk)?today:''));}
+function showCalDay(k){const box=document.getElementById('calDay');if(!box)return;calSel=k;
+ document.querySelectorAll('#cal .d.sel').forEach(x=>x.classList.remove('sel'));if(!k){box.hidden=true;return;}
+ const c=document.querySelector(`#cal .d[data-k="${k}"]`);if(c)c.classList.add('sel');
+ const dt=new Date(k+'T12:00:00'),it=CAL_DAY[k]||[];
+ box.innerHTML=`<b>${dt.getMonth()+1}월 ${dt.getDate()}일 (${'일월화수목금토'[dt.getDay()]})</b>`+(it.length?it.map(x=>`<div class="cdi"><span class="tag t-${esc(x.t)}">${esc(x.t)}</span> ${x.f!==x.t?esc(x.f):''}</div>`).join(''):'<div class="cdi" style="color:var(--mut)">일정 없음</div>');
+ box.hidden=false;}
+document.getElementById('cal').onclick=e=>{const c=e.target.closest('.d[data-k]');if(c)showCalDay(c.dataset.k);};
 document.getElementById('prev').onclick=e=>{e.preventDefault();cur.setMonth(cur.getMonth()-1);renderCal()};
 document.getElementById('next').onclick=e=>{e.preventDefault();if(e.currentTarget.classList.contains('dis'))return;cur.setMonth(cur.getMonth()+1);renderCal()};
 renderCal();
