@@ -49,6 +49,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 8px;b
 .btn{display:inline-block;background:var(--g);color:#fff;text-decoration:none;padding:11px 18px;border-radius:10px;font-weight:700;margin:4px 6px 4px 0}
 .btn.alt{background:#fff;color:var(--g);border:1.5px solid var(--g)}
 .btn.off{background:#c9d3c7;pointer-events:none}
+.btn.alt.dis{opacity:.3;pointer-events:none;cursor:default}
 .fwrap{overflow-x:auto;margin-top:6px}.ftab td,.ftab th{text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}.ftab td:first-child,.ftab th:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
 .ftab .ok{color:var(--g2);font-weight:700}.ftab .no{color:var(--red);font-weight:700;background:#fdecea}.ftab .na{color:#bbb}.ftab tr.warn td{background:#fff1e6}.ftab tr.warn td:first-child{color:var(--red);font-weight:700}
 .jform label{display:block;font-size:14px;font-weight:600;margin:0 0 12px}.jform .jl{font-size:14px;font-weight:600;margin:0 0 6px}
@@ -632,7 +633,10 @@ tick();setInterval(tick,10000);
 
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 let cur=new Date();cur.setDate(1);
-function renderCal(){const y=cur.getFullYear(),m=cur.getMonth();
+function renderCal(){const now0=new Date();if(cur.getFullYear()*12+cur.getMonth()>now0.getFullYear()*12+now0.getMonth()){cur=new Date(now0.getFullYear(),now0.getMonth(),1);}
+ const y=cur.getFullYear(),m=cur.getMonth();
+ /* 이번 달 이후 일정은 보지 않도록 ▶ 버튼 비활성화(2026-12-14 사용자 요청) */
+ const atNow=y===now0.getFullYear()&&m===now0.getMonth(),nb=document.getElementById('next');nb.classList.toggle('dis',atNow);nb.setAttribute('aria-disabled',atNow);
  document.getElementById('calTitle').textContent=`${y}년 ${m+1}월`;
  const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),today=ymd(new Date());
  const mk=`${y}-${String(m+1).padStart(2,'0')}`;
@@ -646,7 +650,7 @@ function renderCal(){const y=cur.getFullYear(),m=cur.getMonth();
   h+=`<div class="d ${w===0?'sun':w===6?'sat':''} ${k===today?'today':''}"><b>${d}</b><br>${tags}</div>`;}
  document.getElementById('cal').innerHTML=h;}
 document.getElementById('prev').onclick=e=>{e.preventDefault();cur.setMonth(cur.getMonth()-1);renderCal()};
-document.getElementById('next').onclick=e=>{e.preventDefault();cur.setMonth(cur.getMonth()+1);renderCal()};
+document.getElementById('next').onclick=e=>{e.preventDefault();if(e.currentTarget.classList.contains('dis'))return;cur.setMonth(cur.getMonth()+1);renderCal()};
 renderCal();
 
 /* 홈 '레슨 신청' 카드: 이번 달 레슨일(일정 시트의 '레슨' 날짜, 없으면 기본 월·수 중 휴관 제외) 기준으로 진행 횟수 표시. 레슨은 밤 10시에 끝난 것으로 봄 */
