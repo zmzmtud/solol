@@ -96,6 +96,19 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:20px}
  .btn{padding:10px 14px}}
 /* 앱처럼: 휴대폰(640px 이하)에서는 위 탭을 숨기고 엄지로 누르는 하단 고정 탭바 + 더보기 시트. 노치·홈 바 여백(safe-area) 대응 */
 #tabbar,#sheet{display:none}
+/* 휴대폰 홈: 숫자 카드 3개를 한 줄로 줄여 스크롤 없이 클럽 일정 달력까지 보이게 */
+@media(max-width:640px){
+ #home>.grid{grid-template-columns:repeat(3,1fr);gap:6px}
+ #home>.grid>.kpi{padding:10px 8px;min-width:0}
+ #home>.grid>.kpi h3{font-size:12px;margin:0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #home>.grid>.kpi b{font-size:19px!important;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+ #home>.grid>.kpi small{font-size:10.5px;line-height:1.35;display:block;margin-top:3px}
+ #homeCal{margin-top:10px!important;padding:12px 10px}
+ #homeCal>h3{margin:0 0 6px}#homeCal .btn{padding:6px 14px}#homeCal .legend{margin:6px 0}
+ #homeCal .cal{gap:4px}#homeCal .cal .d{min-height:44px;padding:3px}
+ #homeCal .cal .tag{white-space:nowrap;letter-spacing:-.6px;padding:1px 2px;font-size:8.5px}
+ #homeCal>div:first-of-type .btn{padding:4px 12px}
+}
 @media(max-width:640px){
  html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
  body{overscroll-behavior-y:none}
@@ -150,7 +163,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:20px}
   <div class="card kpi"><h3>다음 일정</h3><b id="nextEv" style="font-size:20px">-</b><small id="nextEvD"></small></div>
  </div>
 
- <div class="card" style="margin-top:14px"><h3>📅 클럽 일정</h3>
+ <div class="card" id="homeCal" style="margin-top:14px"><h3>📅 클럽 일정</h3>
   <div style="display:flex;justify-content:space-between;align-items:center">
    <a class="btn alt" href="#" id="prev">◀</a><h3 id="calTitle" style="margin:0"></h3><a class="btn alt" href="#" id="next">▶</a>
   </div>
@@ -453,7 +466,7 @@ const DATA = {
   lessonExtra: {'2026-12':['2026-11-30']},
   /* 정규 레슨 외 추가 레슨 명단(구글 시트에 없음, 레슨 명단 엑셀 '12월 추가' 탭 기준). {m:'YYYY-MM', lbl:'탭 이름', names:[...]} */
   lessonAdd: [
-    {m:'2026-12', lbl:'12월 추가', note:'추가 레슨 4회', names:'김소은 이찬규 안홍균 나연찬 김희중 김철한 정선희 최진규 김소현'.split(' ')}
+    {m:'2026-12', lbl:'12월 추가', note:'추가 레슨 4회', dates:['2026-12-14','2026-12-21','2026-12-28','2026-12-30'], names:'김소은 이찬규 안홍균 나연찬 김희중 김철한 정선희 최진규 김소현'.split(' ')}
   ],
   lessons: [
     {m:'2026-12', names:'김철한 장윤주 이찬규 정선희 강초은 김희중(지윤) 나연찬 김라연 김수현 이은표 최원석 한도헌 안홍균'.split(' ')},
@@ -637,16 +650,20 @@ document.getElementById('next').onclick=e=>{e.preventDefault();cur.setMonth(cur.
 renderCal();
 
 /* 홈 '레슨 신청' 카드: 이번 달 레슨일(일정 시트의 '레슨' 날짜, 없으면 기본 월·수 중 휴관 제외) 기준으로 진행 횟수 표시. 레슨은 밤 10시에 끝난 것으로 봄 */
-function lessonDates(mk){const ex=(DATA.lessonExtra||{})[mk]||[];const ev=DATA.events.filter(e=>e.t==='레슨'&&e.d.startsWith(mk)).map(e=>e.d);
+const addOf=mk=>(DATA.lessonAdd||[]).find(x=>x.m===mk&&Array.isArray(x.dates)&&x.dates.length); /* 추가 레슨(날짜가 있는 것) */
+function lessonDates(mk){const ex=(DATA.lessonExtra||{})[mk]||[],ad=(addOf(mk)||{}).dates||[];const ev=DATA.events.filter(e=>e.t==='레슨'&&e.d.startsWith(mk)&&!ad.includes(e.d)).map(e=>e.d);
  if(ev.length)return [...new Set([...ex,...ev])].sort();
  const y=+mk.slice(0,4),m=+mk.slice(5)-1,out=[];
  for(let d=1;d<=new Date(y,m+1,0).getDate();d++){const dt=new Date(y,m,d),k=ymd(dt);
   if(LESSON_DAYS.includes(dt.getDay())&&!DATA.events.some(e=>e.d===k&&e.t==='휴관'))out.push(k);}
  return [...new Set([...ex,...out])].sort();}
+/* 정규 레슨이 모두 끝났고 그 달 추가 레슨(DATA.lessonAdd, dates 있음)이 있으면 홈 카드를 '추가 레슨'으로 바꿈 */
+function homeLessonMode(){const n=new Date(),today=ymd(n),mk=today.slice(0,7),isDone=d=>d<today||(d===today&&n.getHours()>=22);
+ const L=lessonDates(mk),ad=addOf(mk);const add=!!(ad&&L.every(isDone));
+ const D=add?ad.dates.slice().sort():L;return {mk,add,ad,D,done:D.filter(isDone).length};}
 function renderLessonProg(){const el=document.getElementById('lessonProg');if(!el)return;
- const n=new Date(),today=ymd(n),L=lessonDates(today.slice(0,7));
- const done=L.filter(d=>d<today||(d===today&&n.getHours()>=22)).length;
- el.innerHTML=!L.length?'':done>=L.length?`<span style="color:var(--red);font-weight:700">레슨 종료</span> · 총 ${L.length}회`:`레슨 ${done} / ${L.length}회 진행`;}
+ const {add,D,done}=homeLessonMode(),w=add?'추가 레슨':'레슨';
+ el.innerHTML=!D.length?'':done>=D.length?`<span style="color:var(--red);font-weight:700">${w} 종료</span> · 총 ${D.length}회`:`${w} ${done} / ${D.length}회 진행`;}
 renderLessonProg();
 
 function renderNext(){const up=DATA.events.filter(e=>e.d>=ymd(new Date())&&e.t!=='레슨').sort((a,b)=>a.d<b.d?-1:1)[0];
@@ -715,7 +732,7 @@ function renderLessons(){{const LS=(DATA.lessons||[]).concat((DATA.lessonAdd||[]
   const grid=ms.map(m=>{const on=got.includes(m);return `<div style="text-align:center;padding:8px 0;border-radius:9px;font-size:13px;${on?'background:var(--g);color:#fff;font-weight:700':'background:#f1f4ef;color:var(--mut)'}">${esc(LB(LS.find(x=>x.m===m)))}<br>${on?'✓':'–'}</div>`}).join('');
   cmb.innerHTML=`<h2>🎓 ${esc(n)}</h2><div class="kpi" style="margin-bottom:12px"><small>${y}년 레슨</small><b>${got.length}회</b><small>명단 ${ms.length}개 중 · 월 단위 신청 기준</small></div><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px">${grid}</div>`;
   cm.hidden=false;};
- const hk=document.getElementById('homeLesson');const hx=LS.find(y=>y.m===cur);if(hk&&hx){hk.querySelector('h3').textContent=`${+cur.slice(5)}월 레슨 신청`;hk.querySelector('b').textContent=`${hx.names.length} / ${DATA.lessonCap}명`;}
+ const hk=document.getElementById('homeLesson'),hm=homeLessonMode();const hx=hm.add?hm.ad:LS.find(y=>y.m===cur);if(hk&&hx){hk.querySelector('h3').textContent=hm.add?`${+cur.slice(5)}월 추가 레슨`:`${+cur.slice(5)}월 레슨 신청`;hk.querySelector('b').textContent=hm.add?`${hx.names.length}명`:`${hx.names.length} / ${DATA.lessonCap}명`;}
  renderLessonProg();}}
 renderLessons();
 document.getElementById('feeMemberList').innerHTML=FM.length?(()=>{
