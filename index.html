@@ -376,6 +376,10 @@ const DATA = {
   lessonCap: 18,
   /* 그 달 레슨 횟수에 더할 다른 달 날짜(예: 12월 레슨이 11/30에 시작). {'YYYY-MM':['YYYY-MM-DD',...]} */
   lessonExtra: {'2026-12':['2026-11-30']},
+  /* 정규 레슨 외 추가 레슨 명단(구글 시트에 없음, 레슨 명단 엑셀 '12월 추가' 탭 기준). {m:'YYYY-MM', lbl:'탭 이름', names:[...]} */
+  lessonAdd: [
+    {m:'2026-12', lbl:'12월 추가', note:'추가 레슨 4회', names:'김소은 이찬규 안홍균 나연찬 김희중 김철한 정선희'.split(' ')}
+  ],
   lessons: [
     {m:'2026-12', names:'김철한 장윤주 이찬규 정선희 강초은 김희중(지윤) 나연찬 김라연 김수현 이은표 최원석 한도헌 안홍균'.split(' ')},
     {m:'2026-11', names:'김소은 강초은 이은표 김라연 심현정 정연수 두경원 홍서희 권유빈 박찬미 정선희 설지석 최선호 신지용 이새연 강인백 최원석 김소현'.split(' ')},
@@ -604,15 +608,15 @@ if(!DATA.fees.length&&FM.length)DATA.fees=FMONTHS.map(m=>{const t=FM.filter(x=>f
 const items=(arr,c)=>(arr||[]).map(i=>`<tr><td>${esc(i.n)}${i.note?` <small style="color:var(--mut)">(${esc(i.note)})</small>`:''}</td><td style="text-align:right;color:${c}">${w(i.amt)}</td></tr>`).join('');
 document.getElementById('finList').innerHTML=F.length?F.map((f,i)=>`<details ${i?'':'open'} style="margin:6px 0"><summary style="cursor:pointer;font-weight:700">${+f.m.slice(5)}월 결산 · 잔액 ${w(f.balance)}</summary>
 <table style="margin-top:6px"><tr><td>전월 이월</td><td style="text-align:right">${w(f.prev)}</td></tr><tr><th colspan="2">수입 ${w(f.income)}</th></tr>${items(f.incomeItems,'var(--g2)')}<tr><th colspan="2">지출 ${w(f.expense)}</th></tr>${items(f.expenseItems,'var(--red)')}<tr><td><b>잔액(다음 달 이월)</b></td><td style="text-align:right"><b>${w(f.balance)}</b></td></tr></table></details>`).join(''):empty('재무 결산 자료가 등록되면 여기에 표시됩니다.');}
-function renderLessons(){{const LS=(DATA.lessons||[]).slice().sort((a,b)=>a.m<b.m?1:-1);const lm=document.getElementById('lessonMonths'),ll=document.getElementById('lessonList');
+function renderLessons(){{const LS=(DATA.lessons||[]).concat((DATA.lessonAdd||[]).map(x=>Object.assign({},x,{m:x.m+'+'}))).sort((a,b)=>a.m<b.m?1:-1);const LB=x=>x.lbl||(+x.m.slice(5,7)+'월');const lm=document.getElementById('lessonMonths'),ll=document.getElementById('lessonList');
  const cur=ymd(new Date()).slice(0,7);let sel=(LS.find(x=>x.m===cur)||LS[0]||{}).m;
- const draw=()=>{lm.innerHTML=LS.map(x=>`<button type="button" class="chip ${x.m===sel?'on':''}" data-lm="${x.m}">${x.m.slice(2,4)}년 ${+x.m.slice(5)}월</button>`).join('');
-  const x=LS.find(y=>y.m===sel);ll.innerHTML=x?`<div class="mh">${x.m.slice(0,4)}년 ${+x.m.slice(5)}월<small>${x.names.length} / ${DATA.lessonCap}명</small></div><table><tr><th style="width:60px">순번</th><th>이름</th></tr>${x.names.map((n,i)=>`<tr><td>${i+1}</td><td><button type="button" class="cname" data-ln="${esc(n)}">${esc(n)}</button></td></tr>`).join('')}</table><div class="flegend">이름을 누르면 그해 레슨 받은 횟수를 볼 수 있어요.</div>`:empty('등록된 레슨 명단이 없어요.');};
+ const draw=()=>{lm.innerHTML=LS.map(x=>`<button type="button" class="chip ${x.m===sel?'on':''}" data-lm="${x.m}">${x.m.slice(2,4)}년 ${LB(x)}</button>`).join('');
+  const x=LS.find(y=>y.m===sel);ll.innerHTML=x?`<div class="mh">${x.m.slice(0,4)}년 ${LB(x)}${x.note?` (${esc(x.note)})`:''}<small>${x.names.length} / ${DATA.lessonCap}명</small></div><table><tr><th style="width:60px">순번</th><th>이름</th></tr>${x.names.map((n,i)=>`<tr><td>${i+1}</td><td><button type="button" class="cname" data-ln="${esc(n)}">${esc(n)}</button></td></tr>`).join('')}</table><div class="flegend">이름을 누르면 그해 레슨 받은 횟수를 볼 수 있어요.</div>`:empty('등록된 레슨 명단이 없어요.');};
  lm.onclick=e=>{const b=e.target.closest('[data-lm]');if(b){sel=b.dataset.lm;draw();}};draw();
  ll.onclick=e=>{const b=e.target.closest('[data-ln]');if(!b)return;const n=b.dataset.ln,y=sel.slice(0,4);
   const ms=LS.filter(x=>x.m.startsWith(y)).map(x=>x.m).sort();const got=ms.filter(m=>LS.find(x=>x.m===m).names.includes(n));
-  const grid=ms.map(m=>{const on=got.includes(m);return `<div style="text-align:center;padding:8px 0;border-radius:9px;font-size:13px;${on?'background:var(--g);color:#fff;font-weight:700':'background:#f1f4ef;color:var(--mut)'}">${+m.slice(5)}월<br>${on?'✓':'–'}</div>`}).join('');
-  cmb.innerHTML=`<h2>🎓 ${esc(n)}</h2><div class="kpi" style="margin-bottom:12px"><small>${y}년 레슨</small><b>${got.length}회</b><small>${ms.length}개월 중 · 월 단위 신청 기준</small></div><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px">${grid}</div>`;
+  const grid=ms.map(m=>{const on=got.includes(m);return `<div style="text-align:center;padding:8px 0;border-radius:9px;font-size:13px;${on?'background:var(--g);color:#fff;font-weight:700':'background:#f1f4ef;color:var(--mut)'}">${esc(LB(LS.find(x=>x.m===m)))}<br>${on?'✓':'–'}</div>`}).join('');
+  cmb.innerHTML=`<h2>🎓 ${esc(n)}</h2><div class="kpi" style="margin-bottom:12px"><small>${y}년 레슨</small><b>${got.length}회</b><small>명단 ${ms.length}개 중 · 월 단위 신청 기준</small></div><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px">${grid}</div>`;
   cm.hidden=false;};
  const hk=document.getElementById('homeLesson');const hx=LS.find(y=>y.m===cur);if(hk&&hx){hk.querySelector('h3').textContent=`${+cur.slice(5)}월 레슨 신청`;hk.querySelector('b').textContent=`${hx.names.length} / ${DATA.lessonCap}명`;}
  renderLessonProg();}}
