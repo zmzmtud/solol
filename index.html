@@ -51,6 +51,15 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 8px;b
 .btn.off{background:#c9d3c7;pointer-events:none}
 .fwrap{overflow-x:auto;margin-top:6px}.ftab td,.ftab th{text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}.ftab td:first-child,.ftab th:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
 .ftab .ok{color:var(--g2);font-weight:700}.ftab .no{color:var(--red);font-weight:700;background:#fdecea}.ftab .na{color:#bbb}.ftab tr.warn td{background:#fff1e6}.ftab tr.warn td:first-child{color:var(--red);font-weight:700}
+.jform label{display:block;font-size:14px;font-weight:600;margin:0 0 12px}.jform .jl{font-size:14px;font-weight:600;margin:0 0 6px}
+.jform input:not([type=radio]):not([type=checkbox]){display:block;width:100%;margin-top:5px;padding:11px 12px;font-size:16px;border:1.5px solid var(--line);border-radius:10px;font-family:inherit;background:#fff}
+.jform input:focus{outline:2px solid var(--g2);border-color:var(--g2)}
+.jseg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.jseg label{margin:0}.jseg input{position:absolute;opacity:0}
+.jseg span{display:block;text-align:center;padding:11px 4px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;cursor:pointer;background:#fff}
+.jseg input:checked+span{border-color:var(--g);background:var(--g);color:#fff}.jseg input:focus-visible+span{outline:2px solid var(--g2)}
+.jagree{background:#f8faf7;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.6;margin-bottom:10px}.jagree ul{margin:4px 0 6px;padding-left:18px;color:var(--mut)}
+.jform .jchk{display:flex;align-items:center;gap:8px;margin:0;font-size:14px}.jchk input{width:20px;height:20px}
+.jmsg{font-size:14px;margin:0 0 8px;line-height:1.6}.jmsg.err{color:var(--red);font-weight:600}.jmsg.ok{color:var(--g);font-weight:700;background:#eaf6ee;border-radius:10px;padding:10px 12px}
 .flegend{font-size:12px;color:var(--mut);margin-top:8px}
 @media(max-width:700px){.wideonly{display:none!important}}
 .mob{display:none}@media(max-width:640px){.mob{display:block}.ftab .om,.ftab .nt{display:none}.fwrap.all .ftab .om{display:table-cell}}
@@ -213,6 +222,35 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:20px}
  <div class="card" style="margin-top:14px"><h3>게스트 방문 예정</h3><div id="guestList"></div></div>
 </section>
 
+<section id="join">
+ <div class="grid">
+  <div class="card"><h3>① 솔올 밴드 가입</h3>
+   <p style="font-size:14px;line-height:1.7;margin:0 0 8px">클럽 공지·레슨·게스트 신청은 모두 <b>네이버 밴드</b>에서 안내해요. 먼저 밴드에 가입해 주세요.</p>
+   <div style="text-align:center"><img src="app/band-qr.png" alt="솔올배드민턴클럽 밴드 가입 QR" width="200" height="200" style="max-width:70%;height:auto;image-rendering:pixelated;border:1px solid var(--line);border-radius:12px;padding:8px;background:#fff"></div>
+   <div style="text-align:center;margin-top:8px"><a class="btn" id="bandJoin" href="https://band.us/n/a6a0b1zfC510Y" target="_blank" rel="noopener">밴드 바로 가입하기</a></div>
+   <div class="note">휴대폰으로 보고 있다면 QR 대신 <b>밴드 바로 가입하기</b>를 눌러 주세요.</div></div>
+  <div class="card"><h3>② 가입 신청서 작성</h3>
+   <form id="joinForm" class="jform" novalidate autocomplete="on">
+    <label>이름<input name="name" id="jName" maxlength="20" autocomplete="name" placeholder="홍길동" required></label>
+    <div class="jl">회원 구분</div>
+    <div class="jseg"><label><input type="radio" name="type" value="직장인" required><span>직장인</span></label><label><input type="radio" name="type" value="대학(원)생"><span>대학(원)생</span></label></div>
+    <label>생년월일<input name="birth" id="jBirth" inputmode="numeric" maxlength="10" placeholder="예: 1995-05-18" required></label>
+    <label>휴대폰 번호<input name="phone" id="jPhone" type="tel" inputmode="numeric" maxlength="13" autocomplete="tel" placeholder="010-1234-5678" required></label>
+    <input name="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+    <div class="jagree">
+     <b>개인정보 수집·이용 동의</b>
+     <ul><li>수집 항목: 이름, 회원 구분, 생년월일, 휴대폰 번호</li>
+      <li>이용 목적: 가입 확인, 회원명부 관리, 클럽 연락·안내, 대회 참가 신청</li>
+      <li>보관 기간: 회원 활동 기간 동안 보관하고, 탈퇴 후에는 클럽 기록으로 보관될 수 있어요.</li>
+      <li>동의하지 않을 수 있지만, 그 경우 가입 신청을 받을 수 없어요.</li></ul>
+     <label class="jchk"><input type="checkbox" name="agree" id="jAgree"> 위 내용에 동의합니다.</label></div>
+    <div class="jmsg" id="jMsg" role="status"></div>
+    <button class="btn" id="jSubmit" type="submit" style="width:100%;border:0;font-size:16px;font-family:inherit;cursor:pointer">가입 신청하기</button>
+   </form>
+   <div class="note">입력한 내용은 관리자만 볼 수 있어요. 확인 후 밴드로 연락드릴게요.</div></div>
+ </div>
+</section>
+
 <section id="fee">
  <div class="grid">
   <div class="card"><h3>회비 안내</h3>
@@ -366,6 +404,7 @@ const DATA = {
   ],
   compStatus: [],     /* {comp, team:'종목/급수', paid:true|false} — 이름 대신 팀 수만 */
   compSignup: 'https://script.google.com/macros/s/AKfycbyrD37l6B9-My02UIAXWEeQUULsVygMDkUAjVt7yvMpfKWQiGzz9BH835p_eyVfPtgt/exec', /* 회원용 대회 신청 페이지(구글 Apps Script, 2026-12-02) */
+  joinForm: '',  /* 가입 신청 저장용 Apps Script 웹 앱 주소(/exec). 비어 있으면 신청 버튼이 '준비 중'으로 보임 */
   guestForm: "https://script.google.com/macros/s/AKfycbz3FOjFpyf_Ymxirl-A8k0hSWtlzAYCyzhLzvlwiZCgi-MUBK6F1FzpmuSlxgjeqQ4UXQ/exec",      /* 노션 게스트 신청서 공유 링크 */
   guests: [],         /* {d, guest, club} — 열 때 게스트 신청 웹 앱 ?guests 에서 새로 읽음 */
   fees: [],           /* {m, target, paid, yearly} — 비어 있으면 feeMembers에서 자동 계산 */
@@ -487,7 +526,7 @@ const DATA = {
 };
 const LESSON_DAYS=[1,3]; /* 월,수 */
 
-const TABS=[["home","🏠 홈"],["fee","💰 회비"],["shuttle","🏸 셔틀콕"],["lesson","🎓 레슨"],["comp","🏆 대회"],["guest","🙋 게스트"],["bylaw","📜 회칙·임원"]];
+const TABS=[["home","🏠 홈"],["fee","💰 회비"],["shuttle","🏸 셔틀콕"],["lesson","🎓 레슨"],["comp","🏆 대회"],["guest","🙋 게스트"],["join","📝 가입 신청"],["bylaw","📜 회칙·임원"]];
 const nav=document.getElementById('nav');
 function show(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));
  nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.id===id));}
@@ -686,6 +725,30 @@ document.querySelectorAll('.cp').forEach(b=>{b.innerHTML=ICON;
  fetch(u).then(r=>r.json()).then(j=>{if(!j||!j.ok||!Array.isArray(j.rows))return;
   DATA.guests=j.rows;DATA.guestsAt=j.at||'';if(j.limit)DATA.guestLimit=j.limit;renderGuests();
  }).catch(()=>{});})();
+/* 가입 신청: 입력값 확인 후 Apps Script 웹 앱(구글 시트)에 저장. 개인정보는 이 페이지에 남기지 않음 */
+(function(){const f=document.getElementById('joinForm');if(!f)return;
+ const msg=document.getElementById('jMsg'),btn=document.getElementById('jSubmit'),bi=document.getElementById('jBirth'),ph=document.getElementById('jPhone');
+ const say=(t,c)=>{msg.className='jmsg '+(c||'');msg.textContent=t;};
+ const url=isUrl(DATA.joinForm)?DATA.joinForm:'';
+ if(!url){btn.textContent='가입 신청 준비 중';btn.disabled=true;btn.style.background='#c9d3c7';btn.style.cursor='default';}
+ bi.addEventListener('input',()=>{const d=bi.value.replace(/\D/g,'').slice(0,8);bi.value=d.length>6?d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6):d.length>4?d.slice(0,4)+'-'+d.slice(4):d;});
+ ph.addEventListener('input',()=>{const d=ph.value.replace(/\D/g,'').slice(0,11);ph.value=d.length>7?d.slice(0,3)+'-'+d.slice(3,d.length-4)+'-'+d.slice(-4):d.length>3?d.slice(0,3)+'-'+d.slice(3):d;});
+ f.addEventListener('submit',e=>{e.preventDefault();if(!url||btn.disabled)return;
+  const v={name:document.getElementById('jName').value.trim().replace(/\s+/g,' '),type:(f.querySelector('input[name=type]:checked')||{}).value||'',birth:bi.value.trim(),phone:ph.value.trim(),agree:f.agree.checked,hp:f.hp.value};
+  const bm=v.birth.match(/^(\d{4})-(\d{2})-(\d{2})$/),bd=bm&&new Date(+bm[1],bm[2]-1,+bm[3]),yr=new Date().getFullYear();
+  if(!/^[가-힣A-Za-z ]{2,20}$/.test(v.name))return say('이름을 한글 또는 영문으로 정확히 적어 주세요.','err');
+  if(!v.type)return say('직장인 / 대학(원)생 중 하나를 골라 주세요.','err');
+  if(!bm||bd.getMonth()!==bm[2]-1||bd.getDate()!==+bm[3]||+bm[1]<yr-90||+bm[1]>yr-14)return say('생년월일을 8자리로 적어 주세요. 예: 19950518','err');
+  if(!/^01[016789]-\d{3,4}-\d{4}$/.test(v.phone))return say('휴대폰 번호를 정확히 적어 주세요. 예: 010-1234-5678','err');
+  if(!v.agree)return say('개인정보 수집·이용에 동의해야 신청할 수 있어요.','err');
+  btn.disabled=true;btn.textContent='보내는 중…';say('');
+  fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(v)})
+   .then(r=>r.json()).then(j=>{
+    if(j&&j.ok){f.reset();say((j.msg||'가입 신청이 접수됐어요.')+' 밴드 가입도 꼭 해 주세요!','ok');btn.textContent='신청 완료';}
+    else{say((j&&j.msg)||'신청을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.','err');btn.disabled=false;btn.textContent='가입 신청하기';}
+   }).catch(()=>{say('인터넷 연결을 확인하고 다시 시도해 주세요. 계속 안 되면 밴드로 문의해 주세요.','err');btn.disabled=false;btn.textContent='가입 신청하기';});
+ });
+})();
 </script>
 </body>
 </html>
