@@ -734,20 +734,18 @@ function renderGuests(){const el=document.getElementById('guestList');const lim=
 renderGuests();
 
 (()=>{const M=DATA.members||{};if(M.full!=null){document.getElementById('memFull').textContent=M.full+'명';}})();
-let FM=DATA.feeMembers||[];
+const FM=DATA.feeMembers||[];
 /* 표 칸: 납부일·금액은 숨기고 ✓만. 연납·면제·입회 같은 글자는 그대로('.'은 부상면제) */
 function feeCell(v,full){const st=fstat(v);if(st==='na')return '–';if(st==='no')return '미납';
  if(v==='.')return '면제';if(typeof v==='string'&&/^[가-힣]+$/.test(v))return esc(v);return full?esc(typeof v==='number'?v.toLocaleString():v):'✓';}
-const fmonths=()=>[...new Set(FM.flatMap(x=>Object.keys(x.months||{})))].sort();
-let FMONTHS=fmonths();
+const FMONTHS=[...new Set(FM.flatMap(x=>Object.keys(x.months||{})))].sort();
 const fstat=v=>v==null||v===''?'na':(v===0||v==='0'||v==='미납')?'no':'ok';
 function unpaidStreak(x){let n=0;for(let i=FMONTHS.length-1;i>=0;i--){const st=fstat((x.months||{})[FMONTHS[i]]);if(st==='no')n++;else if(st==='ok')break;}return n;}
-function renderFin(){if(!DATA.fees.length&&FM.length)DATA.fees=FMONTHS.map(m=>{const t=FM.filter(x=>fstat((x.months||{})[m])!=='na');return {m,target:t.length,paid:t.filter(x=>fstat(x.months[m])==='ok').length,yearly:t.filter(x=>x.months[m]==='연납').length};}).filter(f=>f.target);
+if(!DATA.fees.length&&FM.length)DATA.fees=FMONTHS.map(m=>{const t=FM.filter(x=>fstat((x.months||{})[m])!=='na');return {m,target:t.length,paid:t.filter(x=>fstat(x.months[m])==='ok').length,yearly:t.filter(x=>x.months[m]==='연납').length};}).filter(f=>f.target);
 {const F=(DATA.finance||[]).slice().sort((a,b)=>a.m<b.m?1:-1);const w=n=>(+n||0).toLocaleString()+'원';
 const items=(arr,c)=>(arr||[]).map(i=>`<tr><td>${esc(i.n)}${i.note?` <small style="color:var(--mut)">(${esc(i.note)})</small>`:''}</td><td style="text-align:right;color:${c}">${w(i.amt)}</td></tr>`).join('');
 document.getElementById('finList').innerHTML=F.length?F.map((f,i)=>`<details ${i?'':'open'} style="margin:6px 0"><summary style="cursor:pointer;font-weight:700">${+f.m.slice(5)}월 결산 · 잔액 ${w(f.balance)}</summary>
-<table style="margin-top:6px"><tr><td>전월 이월</td><td style="text-align:right">${w(f.prev)}</td></tr><tr><th colspan="2">수입 ${w(f.income)}</th></tr>${items(f.incomeItems,'var(--g2)')}<tr><th colspan="2">지출 ${w(f.expense)}</th></tr>${items(f.expenseItems,'var(--red)')}<tr><td><b>잔액(다음 달 이월)</b></td><td style="text-align:right"><b>${w(f.balance)}</b></td></tr></table></details>`).join(''):empty('재무 결산 자료가 등록되면 여기에 표시됩니다.');}}
-renderFin();
+<table style="margin-top:6px"><tr><td>전월 이월</td><td style="text-align:right">${w(f.prev)}</td></tr><tr><th colspan="2">수입 ${w(f.income)}</th></tr>${items(f.incomeItems,'var(--g2)')}<tr><th colspan="2">지출 ${w(f.expense)}</th></tr>${items(f.expenseItems,'var(--red)')}<tr><td><b>잔액(다음 달 이월)</b></td><td style="text-align:right"><b>${w(f.balance)}</b></td></tr></table></details>`).join(''):empty('재무 결산 자료가 등록되면 여기에 표시됩니다.');}
 function renderLessons(){{const LS=(DATA.lessons||[]).concat((DATA.lessonAdd||[]).map(x=>Object.assign({},x,{m:x.m+'+'}))).sort((a,b)=>a.m<b.m?1:-1);const LB=x=>x.lbl||(+x.m.slice(5,7)+'월');const lm=document.getElementById('lessonMonths'),ll=document.getElementById('lessonList');
  const cur=ymd(new Date()).slice(0,7);let sel=(LS.find(x=>x.m===cur)||LS[0]||{}).m;
  const draw=()=>{lm.innerHTML=LS.map(x=>`<button type="button" class="chip ${x.m===sel?'on':''}" data-lm="${x.m}">${x.m.slice(2,4)}년 ${LB(x)}</button>`).join('');
@@ -761,7 +759,7 @@ function renderLessons(){{const LS=(DATA.lessons||[]).concat((DATA.lessonAdd||[]
  const hk=document.getElementById('homeLesson'),hm=homeLessonMode();const hx=hm.add?hm.ad:LS.find(y=>y.m===cur);if(hk&&hx){hk.querySelector('h3').textContent=hm.add?`${+cur.slice(5)}월 추가 레슨`:`${+cur.slice(5)}월 레슨 신청`;hk.querySelector('b').textContent=hm.add?`${hx.names.length}명`:`${hx.names.length} / ${DATA.lessonCap}명`;}
  renderLessonProg();}}
 renderLessons();
-function renderFeeMembers(){document.getElementById('feeMemberList').innerHTML=FM.length?(()=>{
+document.getElementById('feeMemberList').innerHTML=FM.length?(()=>{
  const OM=m=>FMONTHS.indexOf(m)<FMONTHS.length-3?' om':'';
  const rows=FM.map(x=>{const k=unpaidStreak(x);return `<tr class="${k>=3?'warn':''}"><td>${esc(x.name)}${k>=3?` ⚠️ ${k}개월 연속 미납`:''}</td>${FMONTHS.map(m=>{const v=(x.months||{})[m],st=fstat(v);return `<td class="${st}${OM(m)}">${feeCell(v)}</td>`}).join('')}<td class="nt" style="text-align:left">${esc(x.note||'')}</td></tr>`}).join('');
  const warn=FM.filter(x=>unpaidStreak(x)>=3).length;
@@ -773,8 +771,7 @@ function renderFeeMembers(){document.getElementById('feeMemberList').innerHTML=F
  if(fa)fa.onclick=()=>{const on=fw.classList.toggle('all');fa.textContent=on?'최근 3개월만 보기':`전체 보기(${+FMONTHS[0].slice(5)}~${+FMONTHS[FMONTHS.length-1].slice(5)}월)`;};}
 document.getElementById('feeList').innerHTML=DATA.fees.length?DATA.fees.map(f=>{const r=Math.round(f.paid/f.target*100);
  return `<div class="bar"><span class="l">${esc(f.m.slice(2,4)+'년 '+(+f.m.slice(5))+'월')}</span><i style="width:${r*2}px"></i><span class="n">${r}% (${f.paid}/${f.target}명${f.yearly?`, 연납 ${f.yearly}`:''})</span></div>`}).join('')
- :empty('월별 납부율이 등록되면 여기에 표시됩니다. ');}
-renderFeeMembers();
+ :empty('월별 납부율이 등록되면 여기에 표시됩니다. ');
 
 
 document.getElementById('shPrice').textContent=DATA.shuttle.price;
@@ -826,14 +823,6 @@ document.querySelectorAll('.cp').forEach(b=>{b.innerHTML=ICON;
 (function(){const u=isUrl(DATA.guestForm)?DATA.guestForm+'?guests':'';if(!u||!window.fetch)return;
  fetch(u).then(r=>r.json()).then(j=>{if(!j||!j.ok||!Array.isArray(j.rows))return;
   DATA.guests=j.rows;DATA.guestsAt=j.at||'';if(j.limit)DATA.guestLimit=j.limit;renderGuests();
- }).catch(()=>{});})();
-/* ===== 재무가 게시한 회비 자료(이름은 가운데를 가린 것만)를 새로 읽기: 재무 업로드 웹 앱 주소?fee
-   못 읽거나 아직 게시가 없으면 위 DATA 예비본을 그대로 보여 줌 ===== */
-(function(){const u=isUrl(DATA.feeUpload)?DATA.feeUpload+'?fee':'';if(!u||!window.fetch)return;
- fetch(u).then(r=>r.json()).then(j=>{if(!j||!j.ok)return;let ch=false;
-  if(Array.isArray(j.members)&&j.members.length){DATA.feeMembers=j.members;if(j.updated)DATA.feeUpdated=j.updated;ch=true;}
-  if(Array.isArray(j.finance)&&j.finance.length){const M={};(DATA.finance||[]).forEach(f=>M[f.m]=f);j.finance.forEach(f=>{if(f&&f.m)M[f.m]=f;});DATA.finance=Object.values(M);ch=true;}
-  if(!ch)return;FM=DATA.feeMembers||[];FMONTHS=fmonths();DATA.fees=[];renderFin();renderFeeMembers();
  }).catch(()=>{});})();
 /* 가입 신청: 입력값 확인 후 Apps Script 웹 앱(구글 시트)에 저장. 개인정보는 이 페이지에 남기지 않음 */
 (function(){const f=document.getElementById('joinForm');if(!f)return;
