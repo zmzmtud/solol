@@ -274,12 +274,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:20px}
 
 <section id="join">
  <div class="grid">
-  <div class="card"><h3>① 솔올 밴드 가입</h3>
-   <p style="font-size:14px;line-height:1.7;margin:0 0 8px">클럽 공지·레슨·게스트 신청은 모두 <b>네이버 밴드</b>에서 안내해요. 먼저 밴드에 가입해 주세요.</p>
-   <div style="text-align:center"><img src="app/band-qr.png" alt="솔올배드민턴클럽 밴드 가입 QR" width="200" height="200" style="max-width:70%;height:auto;image-rendering:pixelated;border:1px solid var(--line);border-radius:12px;padding:8px;background:#fff"></div>
-   <div style="text-align:center;margin-top:8px"><a class="btn" id="bandJoin" href="https://band.us/n/a6a0b1zfC510Y" target="_blank" rel="noopener">밴드 바로 가입하기</a></div>
-   <div class="note">휴대폰으로 보고 있다면 QR 대신 <b>밴드 바로 가입하기</b>를 눌러 주세요.</div></div>
-  <div class="card"><h3>② 가입 신청서 작성</h3>
+  <div class="card"><h3>① 가입 신청서 작성</h3>
    <form id="joinForm" class="jform" novalidate autocomplete="on">
     <label>이름<input name="name" id="jName" maxlength="20" autocomplete="name" placeholder="홍길동" required></label>
     <div class="jl">회원 구분</div>
@@ -298,7 +293,12 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:20px}
     <button class="btn" id="jSubmit" type="submit" style="width:100%;border:0;font-size:16px;font-family:inherit;cursor:pointer">가입 신청하기</button>
    </form>
    <div class="note">입력한 내용은 관리자만 볼 수 있어요. 확인 후 밴드로 연락드릴게요.</div></div>
- </div>
+ <div class="card" id="bandCard"><h3>② 솔올 밴드 가입</h3>
+   <p style="font-size:14px;line-height:1.7;margin:0 0 8px">가입 신청을 마쳤다면 <b>네이버 밴드</b>에 가입해 주세요. 클럽 공지·레슨·게스트 신청은 모두 밴드에서 안내해요.</p>
+   <div style="text-align:center"><img src="app/band-qr.png" alt="솔올배드민턴클럽 밴드 가입 QR" width="200" height="200" style="max-width:70%;height:auto;image-rendering:pixelated;border:1px solid var(--line);border-radius:12px;padding:8px;background:#fff"></div>
+   <div style="text-align:center;margin-top:8px"><a class="btn" id="bandJoin" href="https://band.us/n/a6a0b1zfC510Y" target="_blank" rel="noopener">밴드 바로 가입하기</a></div>
+   <div class="note">휴대폰으로 보고 있다면 QR 대신 <b>밴드 바로 가입하기</b>를 눌러 주세요.</div></div>
+  </div>
 </section>
 
 <section id="fee">
@@ -841,7 +841,7 @@ document.querySelectorAll('.cp').forEach(b=>{b.innerHTML=ICON;
   btn.disabled=true;btn.textContent='보내는 중…';say('');
   fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(v)})
    .then(r=>r.json()).then(j=>{
-    if(j&&j.ok){f.reset();say((j.msg||'가입 신청이 접수됐어요.')+' 밴드 가입도 꼭 해 주세요!','ok');btn.textContent='신청 완료';}
+    if(j&&j.ok){f.reset();say((j.msg||'가입 신청이 접수됐어요.')+' 이제 아래 ② 밴드 가입을 해 주세요.','ok');btn.textContent='신청 완료';const bc=document.getElementById('bandCard');if(bc&&bc.scrollIntoView)setTimeout(()=>bc.scrollIntoView({behavior:'smooth',block:'start'}),1200);}
     else{say((j&&j.msg)||'신청을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.','err');btn.disabled=false;btn.textContent='가입 신청하기';}
    }).catch(()=>{say('인터넷 연결을 확인하고 다시 시도해 주세요. 계속 안 되면 밴드로 문의해 주세요.','err');btn.disabled=false;btn.textContent='가입 신청하기';});
  });
