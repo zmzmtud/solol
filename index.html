@@ -447,7 +447,7 @@ const DATA = {
   accounts: {
     "회비":        {bank:"농협", no:"351-1300-6656-83", holder:"솔올배드민턴동호회 남계수"},
     "셔틀콕·레슨": {bank:"카카오뱅크", no:"3333-26-3320866", holder:"김철"},
-    "대회":        {bank:"카카오뱅크", no:"3333-26-3320866", holder:"김철"}
+    "대회":        {bank:"", no:"", holder:""}   /* 비어 있으면 셔틀콕·레슨 계좌로 안내 */
   },
   stamp: "2026-12-13",
   /* 회원 수: PC "2. 회원명부\솔올클럽 회원명부.xlsx" 기준 인원만(이름·연락처 등 개인정보는 넣지 않음). 엑셀이 바뀌면 '회원명부 반영' 요청 시 숫자만 갱신 */
@@ -809,7 +809,8 @@ async function copyText(t){
  try{await navigator.clipboard.writeText(t);return true}catch(e){} /* 2순위: 최신 방식 */
  return false;}
 /* ===== 입금 계좌: DATA.accounts 로 각 탭의 계좌 칸을 채움 (data-acct="용도" 또는 "용도,용도…") ===== */
-function renderAccts(){const A=DATA.accounts||{};
+function renderAccts(){const A=Object.assign({},DATA.accounts||{});
+ if(!(A['대회']&&A['대회'].no))A['대회']=A['셔틀콕·레슨'];  /* 대회 계좌를 따로 만들기 전까지는 셔틀콕·레슨 계좌 */
  const one=a=>a&&a.no?`${esc(a.bank||'')} <span class="acc"><b>${esc(a.no)}</b><button type="button" class="cp" data-copy="${esc(a.no)}" aria-label="${esc(a.bank||'')} 계좌번호 복사" title="클릭하면 복사돼요"></button><span class="cpmsg"></span></span>${a.holder?' ('+esc(a.holder)+')':''}`:'<span style="color:var(--mut)">계좌 준비 중</span>';
  document.querySelectorAll('[data-acct]').forEach(el=>{const keys=el.dataset.acct.split(',');
   if(keys.length===1){el.innerHTML=one(A[keys[0]]);}
@@ -826,7 +827,7 @@ wireCp(document);renderAccts();
 /* 관리자 화면(?admin) '입금 계좌 관리': PIN을 넣고 저장하면 게스트 웹 앱이 일정 시트 '계좌' 탭에 씀 */
 if(/[?&]admin\b/.test(location.search)){const KEYS=['회비','셔틀콕·레슨','대회'],box=document.getElementById('acctRows'),msg=document.getElementById('acctMsg'),sv=document.getElementById('acctSave');
  const IN='padding:7px;border:1px solid var(--line);border-radius:8px;min-width:0';
- window.fillAcctAdm=()=>{box.innerHTML=KEYS.map(k=>{const a=(DATA.accounts||{})[k]||{};return `<div data-k="${k}" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#f8faf7;border:1px solid var(--line);border-radius:10px;padding:8px"><b style="font-size:13px;grid-column:1/-1">${k==='대회'?'대회비':k==='셔틀콕·레슨'?'셔틀콕·레슨비':k} 계좌</b><input data-f="bank" placeholder="은행" value="${esc(a.bank||'')}" style="${IN}"><input data-f="holder" placeholder="예금주" value="${esc(a.holder||'')}" style="${IN}"><input data-f="no" placeholder="계좌번호" inputmode="numeric" value="${esc(a.no||'')}" style="${IN};grid-column:1/-1"></div>`;}).join('');};
+ window.fillAcctAdm=()=>{box.innerHTML=KEYS.map(k=>{const a=(DATA.accounts||{})[k]||{};return `<div data-k="${k}" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#f8faf7;border:1px solid var(--line);border-radius:10px;padding:8px"><b style="font-size:13px;grid-column:1/-1">${k==='대회'?'대회비':k==='셔틀콕·레슨'?'셔틀콕·레슨비':k} 계좌${k==='대회'?' <small style="font-weight:400;color:var(--mut)">(비우면 셔틀콕·레슨 계좌로 안내)</small>':''}</b><input data-f="bank" placeholder="은행" value="${esc(a.bank||'')}" style="${IN}"><input data-f="holder" placeholder="예금주" value="${esc(a.holder||'')}" style="${IN}"><input data-f="no" placeholder="계좌번호" inputmode="numeric" value="${esc(a.no||'')}" style="${IN};grid-column:1/-1"></div>`;}).join('');};
  fillAcctAdm();
  sv.onclick=()=>{const pin=document.getElementById('acctPin').value.trim(),acc={};
   box.querySelectorAll('[data-k]').forEach(r=>{const o={};r.querySelectorAll('input').forEach(i=>o[i.dataset.f]=i.value.trim());acc[r.dataset.k]=o;});
