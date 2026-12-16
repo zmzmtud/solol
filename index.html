@@ -160,7 +160,8 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:20px}
   <div style="display:grid;gap:8px">
    <a class="btn" id="admGuest" target="_blank" rel="noopener" style="margin:0;text-align:center">🙋 게스트 신청 관리</a>
    <a class="btn" id="admShuttle" target="_blank" rel="noopener" style="margin:0;text-align:center">🏸 셔틀콕 주문 관리</a>
-   <a class="btn" id="admComp" target="_blank" rel="noopener" style="margin:0;text-align:center">🏆 대회 신청 관리</a></div>
+   <a class="btn" id="admComp" target="_blank" rel="noopener" style="margin:0;text-align:center">🏆 대회 신청 관리</a>
+   <a class="btn" id="admFee" target="_blank" rel="noopener" style="margin:0;text-align:center">💰 회비 자료 올리기 (재무)</a></div>
   <div class="flegend">각 화면에서 관리자 PIN을 넣어요. 이 메뉴는 주소 끝에 ?admin 을 붙였을 때만 보여요.</div>
   <details id="acctAdm" style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px"><summary style="cursor:pointer;font-weight:700;color:var(--g)">💳 입금 계좌 관리</summary>
    <div class="flegend" style="margin:6px 0">여기서 고치면 대시보드(셔틀콕·레슨·대회·회비 탭)와 셔틀콕 주문·대회 신청 화면에 함께 바뀌어요. 반영까지 최대 5분 걸려요.</div>
@@ -472,6 +473,7 @@ const DATA = {
   compStatus: [],     /* {comp, team:'종목/급수', paid:true|false} — 이름 대신 팀 수만 */
   compSignup: 'https://script.google.com/macros/s/AKfycbx7q5Y0mc4TJ_a4AfsSAo1NKn9cMDmO7g2_bfHl2c0tkQt-Bhigm6Fl3K_Ta6H7MLYh/exec', /* 회원용 대회 신청 페이지(구글 Apps Script, 2026-12-16 새 배포: 관리자 화면 신청서 엑셀 내려받기) */
   joinForm: 'https://script.google.com/macros/s/AKfycby3lNHkYZsk0RD-FYCclIDQktJOv5JoWStQPM-t00dYqYbj28Yg366noCghbMDjHg_a/exec',  /* 가입 신청 저장용 Apps Script 웹 앱 주소(/exec). 비어 있으면 신청 버튼이 '준비 중'으로 보임 */
+  feeUpload: 'https://script.google.com/macros/s/AKfycbyVu9SjJBPb-7yI_eNSMsxDMQfy9ESv65_PfAky2wLxVOwmKxtQNtil5TE2xWNjlDTF/exec',     /* 재무용 회비 자료 올리기 웹 앱 주소(/exec). 비어 있으면 관리자 메뉴에서 버튼 숨김 */
   guestForm: "https://script.google.com/macros/s/AKfycbz3FOjFpyf_Ymxirl-A8k0hSWtlzAYCyzhLzvlwiZCgi-MUBK6F1FzpmuSlxgjeqQ4UXQ/exec",      /* 노션 게스트 신청서 공유 링크 */
   guests: [],         /* {d, guest, club} — 열 때 게스트 신청 웹 앱 ?guests 에서 새로 읽음 */
   fees: [],           /* {m, target, paid, yearly} — 비어 있으면 feeMembers에서 자동 계산 */
@@ -639,7 +641,7 @@ document.getElementById('stamp').textContent=DATA.stamp;
    :'브라우저 오른쪽 위 <b>⋮ 메뉴</b> → <b>홈 화면에 추가</b>(또는 <b>앱 설치</b>)를 눌러 주세요.';};})();
 /* 관리자 메뉴: 대시보드 주소?admin 으로 열 때만 보임(회원 화면에는 안 보임). 각 웹 앱 ?admin 으로 연결, PIN은 각 화면에서 입력 */
 if(/[?&]admin\b/.test(location.search)){const ab=document.getElementById('adminBox'),A=(id,u)=>{const a=document.getElementById(id);if(/^https:\/\//.test(u||''))a.href=u+'?admin';else a.style.display='none';};
- A('admGuest',DATA.guestForm);A('admShuttle',(DATA.shuttle||{}).url);A('admComp',DATA.compSignup);ab.hidden=false;
+ A('admGuest',DATA.guestForm);A('admShuttle',(DATA.shuttle||{}).url);A('admComp',DATA.compSignup);A('admFee',DATA.feeUpload);ab.hidden=false;
  /* 휴대폰 더보기 시트에도 관리자 바로가기 */
  const sl=document.getElementById('sheetAdmLinks');['admGuest','admShuttle','admComp'].forEach(id=>{const a=document.getElementById(id);if(a.style.display==='none')return;const c=a.cloneNode(true);c.removeAttribute('id');c.removeAttribute('style');c.className='';const m=c.textContent.match(/^(\S+)\s+(.+)$/);if(m)c.innerHTML='<i aria-hidden="true">'+m[1]+'</i>'+m[2].replace(/ (신청|주문) /,' ');sl.appendChild(c);});
  if(sl.children.length)document.getElementById('sheetAdm').hidden=false;const hs=document.querySelector('h1 span');if(hs)hs.textContent='관리자용';}
