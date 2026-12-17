@@ -101,6 +101,13 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:20px}
  .btn{padding:10px 14px}}
 /* 앱처럼: 휴대폰(640px 이하)에서는 위 탭을 숨기고 엄지로 누르는 하단 고정 탭바 + 더보기 시트. 노치·홈 바 여백(safe-area) 대응 */
 #tabbar,#sheet{display:none}
+/* 홈 '오늘 게스트' 한 줄 카드: 오늘 방문 게스트 이름·소속, 인원/정원. 누르면 게스트 탭 */
+#homeGuest{display:flex;align-items:center;gap:10px;margin-top:14px;padding:10px 14px;text-decoration:none;color:inherit}
+#homeGuest .hgI{font-size:22px}#homeGuest .hgT{flex:1;min-width:0}#homeGuest .hgT b{display:block;font-size:14px;color:var(--g)}
+#homeGuest .hgT small{display:block;font-size:12.5px;color:var(--ink,#1d2b22);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#homeGuest .hgN{font-weight:800;font-size:18px;color:var(--g);white-space:nowrap}#homeGuest .hgN.full{color:var(--red)}#homeGuest .hgN.off{font-size:12px;color:var(--mut);font-weight:600}
+#homeGuest .hgA{color:var(--mut);font-size:20px}
+@media(max-width:640px){#homeGuest{margin-top:10px;padding:8px 12px}}
 /* 휴대폰 홈: 숫자 카드 3개를 한 줄로 줄여 스크롤 없이 클럽 일정 달력까지 보이게 */
 @media(max-width:640px){
  #home>.grid{grid-template-columns:repeat(3,1fr);gap:6px}
@@ -175,6 +182,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:20px}
   <div class="card kpi"><h3>다음 일정</h3><b id="nextEv" style="font-size:20px">-</b><small id="nextEvD"></small></div>
  </div>
 
+ <a class="card" id="homeGuest" href="#/guest" data-go="guest"><span class="hgI">🙋</span><span class="hgT"><b>오늘 게스트</b><small id="hgSub">불러오는 중…</small></span><span class="hgN" id="hgN"></span><span class="hgA">›</span></a>
  <div class="card" id="homeCal" style="margin-top:14px"><h3>📅 클럽 일정</h3>
   <div style="display:flex;justify-content:space-between;align-items:center">
    <a class="btn alt" href="#" id="prev">◀</a><h3 id="calTitle" style="margin:0"></h3><a class="btn alt" href="#" id="next">▶</a>
@@ -738,7 +746,15 @@ const gb=document.getElementById('guestBtn');
 if(/^https:\/\//.test(DATA.guestForm))gb.href=DATA.guestForm;
 else{gb.classList.add('off');gb.textContent='🙋 신청서 준비 중';document.getElementById('guestNote').textContent='시범 운영 공지 후 신청서가 열립니다.';}
 /* 게스트 방문 예정: 날짜별로 묶어 인원·게스트 이름·소속클럽 표시 (아래에서 신청 시트를 읽어 다시 그림) */
-function renderGuests(){const el=document.getElementById('guestList');const lim=DATA.guestLimit||2;
+/* 홈 '오늘 게스트': 오늘 신청(취소 제외)만. 레슨·휴관·주말이면 '게스트 없는 날' */
+function renderHomeGuest(){const sub=document.getElementById('hgSub'),nEl=document.getElementById('hgN');if(!sub)return;
+ const t=ymd(new Date()),w=new Date().getDay(),lim=DATA.guestLimit||2,G=(DATA.guests||[]).filter(g=>g.d===t);
+ const ev=(DATA.events||[]).filter(e=>e.d===t),noDay=w===0||w===6||ev.some(e=>e.t==='휴관'||e.t==='행사')||lessonDates(t.slice(0,7)).includes(t)||(((addOf(t.slice(0,7))||{}).dates||[]).includes(t));
+ nEl.className='hgN';
+ if(G.length){sub.innerHTML=G.map(g=>esc(g.guest)+(g.club&&g.club!=='없음'?` <span style="color:var(--mut)">(${esc(g.club)})</span>`:'')).join(' · ');nEl.textContent=`${G.length}/${lim}명`;if(G.length>=lim)nEl.classList.add('full');}
+ else if(noDay){sub.textContent='오늘은 게스트를 받지 않는 날이에요';nEl.textContent='';}
+ else{sub.textContent='아직 신청한 게스트가 없어요';nEl.textContent=`0/${lim}명`;}}
+function renderGuests(){renderHomeGuest();const el=document.getElementById('guestList');const lim=DATA.guestLimit||2;
  const by={};DATA.guests.forEach(g=>{(by[g.d]=by[g.d]||[]).push(g);});const ds=Object.keys(by).sort();
  const md=d=>{const x=new Date(d+'T12:00:00');return (x.getMonth()+1)+'/'+x.getDate()+' ('+'일월화수목금토'[x.getDay()]+')';};
  el.innerHTML=(ds.length?`<table><tr><th>날짜</th><th>인원</th><th>게스트 (소속클럽)</th></tr>${ds.map(d=>`<tr><td>${esc(md(d))}</td><td>${by[d].length}/${lim}명</td><td>${by[d].map(g=>esc(g.guest)+(g.club?' <small style="color:var(--mut)">('+esc(g.club)+')</small>':'')).join('<br>')}</td></tr>`).join('')}</table>`:empty('아직 신청된 게스트가 없어요.'))
@@ -854,7 +870,7 @@ if(/[?&]admin\b/.test(location.search)){const KEYS=['회비','셔틀콕·레슨'
    return {n:r.n,d:r.s+(r.e?' ~ '+r.e.slice(5):'')+' ('+wd(r.s)+(r.e?'·'+wd(r.e):'')+')',due:dd?dd+' ('+wd(dd)+')'+(tm&&tm!=='00:00'?' '+tm:''):'',place:r.place||'',link:r.link||'',rules:r.rules||'',end:r.e||r.s,memo:r.memo||''};});
   if(Array.isArray(j.lessons)&&j.lessons.length)DATA.lessons=j.lessons;
   if(j.accounts&&typeof j.accounts==='object'&&Object.keys(j.accounts).length){DATA.accounts=Object.assign({},DATA.accounts,j.accounts);renderAccts();if(window.fillAcctAdm)fillAcctAdm();}
-  renderCal();renderNext();renderComps();renderLessons();renderRules();
+  renderCal();renderNext();renderComps();renderLessons();renderRules();renderHomeGuest();
  }).catch(()=>{});})();
 /* ===== 게스트 신청 시트에서 방문 예정(오늘 이후, 취소 제외)을 새로 읽기: 웹 앱 주소?guests ===== */
 (function(){const u=isUrl(DATA.guestForm)?DATA.guestForm+'?guests':'';if(!u||!window.fetch)return;
