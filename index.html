@@ -661,10 +661,11 @@ tick();setInterval(tick,10000);
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 let cur=new Date();cur.setDate(1);const CAL_DAY={};let calSel='';
 const CAL_START=[2026,11]; /* [연도, 월-1] */
-function renderCal(){const now0=new Date();if(cur.getFullYear()*12+cur.getMonth()<CAL_START[0]*12+CAL_START[1])cur=new Date(CAL_START[0],CAL_START[1],1);if(cur.getFullYear()*12+cur.getMonth()>now0.getFullYear()*12+now0.getMonth()){cur=new Date(now0.getFullYear(),now0.getMonth(),1);}
+function renderCal(){const now0=new Date();if(cur.getFullYear()*12+cur.getMonth()<CAL_START[0]*12+CAL_START[1])cur=new Date(CAL_START[0],CAL_START[1],1);const CAL_AHEAD=1; /* 이번 달부터 몇 달 뒤까지 볼 수 있는지(2026-12-18 사용자: 다음 달까지) */
+ if(cur.getFullYear()*12+cur.getMonth()>now0.getFullYear()*12+now0.getMonth()+CAL_AHEAD){cur=new Date(now0.getFullYear(),now0.getMonth()+CAL_AHEAD,1);}
  const y=cur.getFullYear(),m=cur.getMonth();
  /* 이번 달 이후 일정은 보지 않도록 ▶ 버튼 비활성화(2026-12-14 사용자 요청) */
- const atNow=y===now0.getFullYear()&&m===now0.getMonth(),nb=document.getElementById('next');nb.classList.toggle('dis',atNow);nb.setAttribute('aria-disabled',atNow);
+ const atNow=y*12+m>=now0.getFullYear()*12+now0.getMonth()+CAL_AHEAD,nb=document.getElementById('next');nb.classList.toggle('dis',atNow);nb.setAttribute('aria-disabled',atNow);
  /* 달력은 2026년 12월부터(그 전 달은 ◀ 비활성화, 2026-12-14 사용자 요청) */
  const atFirst=y*12+m<=CAL_START[0]*12+CAL_START[1],pb=document.getElementById('prev');pb.classList.toggle('dis',atFirst);pb.setAttribute('aria-disabled',atFirst);
  document.getElementById('calTitle').textContent=`${y}년 ${m+1}월`;
