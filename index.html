@@ -5,10 +5,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>솔올배드민턴클럽 관리(테스트)</title>
-<meta name="theme-color" content="#0f5132">
+<meta name="theme-color" content="#ffffff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="솔올클럽" id="appTitle">
 <link rel="manifest" href="manifest.webmanifest" id="appManifest">
 <link rel="apple-touch-icon" href="app/apple-touch-icon.png?v=2" id="appIcon">
@@ -151,11 +151,31 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:20px}
 }
 @media(max-width:640px) and (display-mode:standalone){header{padding-top:calc(10px + env(safe-area-inset-top))}}
 </style>
+<style id="gangneung-theme">
+/* 강릉 테마(2026-12-19): 밝은 하늘·청록, 화면 아래 경포대·소나무·바다 그림 고정 */
+:root{--g:#0f6f78;--g2:#11a3a6;--lime:#11a3a6;--bg:transparent;--ink:#123c48;--mut:#6b8a93;--line:#dbe9ee}
+html{background:linear-gradient(180deg,#ffffff 0%,#eef7fb 60%,#f6fbfd 100%) fixed;min-height:100%}
+body{background:transparent}
+body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:29.6vw;background:url(app/gangneung-bottom.jpg) center bottom/100% 100% no-repeat;z-index:-1;pointer-events:none;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 35%);mask-image:linear-gradient(to bottom,transparent 0,#000 35%)}
+header{background:transparent!important;color:var(--ink)!important}
+header h1{color:var(--ink)}header .sub,header .clock{color:var(--mut);opacity:1}
+header h1 .logo{width:46px;height:46px;vertical-align:middle;margin-right:6px}
+nav button{color:var(--mut)!important}
+nav button[aria-selected=true]{background:#fff!important;color:var(--g)!important;box-shadow:0 -2px 8px rgba(17,90,110,.06)}
+footer{color:var(--ink)!important;text-shadow:0 0 6px #fff,0 0 3px #fff,0 0 1px #fff}
+.card{background:rgba(255,255,255,.93);box-shadow:0 4px 16px rgba(17,90,110,.06)}
+@media(max-width:640px){
+ header h1 .logo{width:34px;height:34px}
+ #tabbar button[aria-selected=true] i{background:#dcf1f3!important}
+ body::after{bottom:calc(66px + env(safe-area-inset-bottom))}
+ footer{padding-bottom:calc(86px + 29.6vw + env(safe-area-inset-bottom))!important}
+}
+</style>
 </head>
 <body>
 <header>
  <div class="top">
-  <div><h1>🏸 솔올배드민턴클럽 <span>관리(테스트)</span></h1>
+  <div><h1><img class="logo" src="app/icon-192.png?v=2" alt="">솔올배드민턴클럽 <span>관리(테스트)</span></h1>
   <div class="sub">관동대 체육관 · 월~금 19:00~22:00 · 레슨 기본 월·수(월별 변동 가능)</div></div>
   <div class="clock"><b id="clk">--:--</b><small id="dt"></small></div>
  </div>
