@@ -197,7 +197,7 @@ footer{color:var(--ink)!important;text-shadow:0 0 6px #fff,0 0 3px #fff,0 0 1px 
     <input id="acctPin" type="password" inputmode="numeric" autocomplete="off" placeholder="관리자 PIN" style="width:120px;padding:8px;border:1px solid var(--line);border-radius:8px">
     <button type="button" class="btn" id="acctSave" style="margin:0">저장</button><span id="acctMsg" style="font-size:13px;font-weight:700"></span></div></details></div>
  <div class="grid">
-  <div class="card kpi"><h3>정회원</h3><b id="memFull">84명</b></div>
+  <div class="card kpi"><h3>정회원</h3><b id="memFull">82명</b></div>
   <div class="card kpi" id="homeLesson"><h3>12월 레슨 신청</h3><b>13 / 18명</b><small id="lessonProg"></small></div>
   <div class="card kpi"><h3>다음 일정</h3><b id="nextEv" style="font-size:20px">-</b><small id="nextEvD"></small></div>
  </div>
@@ -481,9 +481,9 @@ const DATA = {
   stamp: "2026-12-13",
   /* 회원 수: PC "2. 회원명부\솔올클럽 회원명부.xlsx" 기준 인원만(이름·연락처 등 개인정보는 넣지 않음). 엑셀이 바뀌면 '회원명부 반영' 요청 시 숫자만 갱신 */
   members: {
-    updated: "2026-12-13",
-    full: 84,
-    type: [["직장인",50],["대학(원)생",34]],
+    updated: "2026-12-28",
+    full: 82,
+    type: [["직장인",49],["대학(원)생",33]],
     other: [["준회원",1],["대기",3],["코치",1]]
   },
   /* 클럽 일정: 구글 시트 '솔올 레슨·클럽 일정' > '클럽 일정' 탭을 열 때마다 새로 읽어 덮어씀(아래 SHEET 부분). 여기 값은 시트를 못 읽을 때 쓰는 예비본. {d:'YYYY-MM-DD', t:'레슨|휴관|대회|행사|기타', n:'이름'} */
